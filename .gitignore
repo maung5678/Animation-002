@@ -1,0 +1,6 @@
+# Everything below is rebuilt from source by ./build.sh (make world / make film / make qa).
+# The finished film that is kept in git lives in release/.
+/build/
+/output/
+/node_modules/
+*.part.mp4

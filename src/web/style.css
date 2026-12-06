@@ -1,0 +1,72 @@
+/* VOICE   occasion: a cartoon premiere, cheerful but tidy, the film is the star
+   IDEA    a TV screen in the reference image's diagonal blue, wearing Pin Khiao's green shirt
+   PICTURE the live film itself (WebGL canvas, 16:9) at the top under a modest title
+   COLOUR  void blue ground #0b3fa8→#1a73e8, white ink, shirt green #1f8f3f, lavender shade #a9a4ce
+   TYPE    Kanit 800 for the name, Mali for everything else (both are the film's own lettering)
+   LAYOUT  title row, full-width screen + controls, chapter strip, language grid; one column on phones */
+
+:root { color-scheme: dark; --bg: #0b3fa8; --deep: #082a73; --ink: #ffffff; --soft: #d9e6ff; --shade: #a9a4ce; --green: #1f8f3f; --green-hi: #5fe08a; --line: rgba(255, 255, 255, 0.18); }
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { height: 100%; }
+body { margin: 0; min-height: 100%; color: var(--ink); font: 16px/1.55 "Mali", "Kanit", system-ui, sans-serif; overflow-x: clip;
+  background: linear-gradient(135deg, #1a73e8 0%, #0b3fa8 46%, #082a73 100%) fixed, var(--bg); }
+.stage { max-width: 1240px; margin: 0 auto; padding: clamp(16px, 3vw, 40px) max(16px, 4vw) 48px; }
+
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 18px; }
+.masthead h1 { margin: 0; font: 800 clamp(32px, 5vw, 52px)/1.05 "Kanit", sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+.masthead .name { color: var(--ink); }
+.masthead .ep { font: 700 clamp(20px, 2.6vw, 28px)/1.1 "Kanit", sans-serif; color: var(--soft); }
+.masthead .sub { margin: 0; color: var(--soft); font-size: 16px; max-width: 46ch; }
+
+.screen-wrap { position: relative; border-radius: 22px; overflow: hidden; background: #000; aspect-ratio: 16 / 9;
+  border: 6px solid var(--green); box-shadow: 0 0 0 3px #0d4f24, 0 18px 40px rgba(3, 12, 40, 0.45); }
+#screen { display: block; width: 100%; height: 100%; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: var(--soft); background: #070b10; }
+body.ready .loading { display: none; }
+
+.controls { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+#play { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #0d4f24; background: var(--green); color: #fff;
+  font: 700 20px/1 "Kanit", sans-serif; cursor: pointer; display: grid; place-items: center; }
+#play:hover { background: #26a64b; }
+#play:focus-visible, #scrub:focus-visible, #chapters button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#scrub { flex: 1; height: 44px; accent-color: var(--green-hi); background: transparent; cursor: pointer; }
+#scrub::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); }
+#scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid var(--green); }
+#scrub::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); }
+#scrub::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid var(--green); }
+#scrub { -webkit-appearance: none; appearance: none; }
+#clock { flex: none; font: 500 16px/1 "Mali", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--soft); }
+
+#chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; margin: 22px 0 34px; }
+#chapters button { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(8, 42, 115, 0.55);
+  color: var(--ink); font: 500 16px/1.25 "Mali", sans-serif; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+#chapters button b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); font-weight: 700; font-size: 14px; }
+#chapters button small { margin-left: auto; color: var(--shade); font-size: 13px; white-space: nowrap; }
+#chapters button:hover { background: rgba(31, 143, 63, 0.45); }
+#chapters button.on { background: var(--green); border-color: #0d4f24; }
+#chapters button.on small { color: #e6ffe9; }
+
+.langs h2 { margin: 0 0 12px; font: 700 clamp(22px, 3vw, 30px)/1.1 "Kanit", sans-serif; }
+.langs h2 small { font: 500 16px "Mali", sans-serif; color: var(--soft); margin-left: 8px; }
+.langs ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px 12px; }
+.langs li { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "dot name loc" "dot role role"; gap: 0 10px; padding: 10px 12px;
+  border-radius: 12px; background: rgba(8, 42, 115, 0.5); border: 1px solid var(--line); }
+.langs li::before { content: ""; grid-area: dot; width: 6px; border-radius: 3px; background: var(--c); }
+.langs .lname { grid-area: name; font-weight: 700; }
+.langs .role { grid-area: role; color: var(--soft); font-size: 14px; }
+.langs .loc { grid-area: loc; color: var(--shade); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* capture mode: only the canvas, at its native size */
+body.capture { background: #000; }
+body.capture .stage { max-width: none; padding: 0; margin: 0; }
+body.capture .masthead, body.capture .controls, body.capture #chapters, body.capture .langs, body.capture .loading { display: none; }
+body.capture .screen-wrap { border: 0; border-radius: 0; box-shadow: none; width: 1920px; height: 1080px; aspect-ratio: auto; }
+
+@media (max-width: 600px) {
+  .screen-wrap { border-width: 4px; border-radius: 14px; }
+  .controls { gap: 10px; }
+  #play { width: 48px; height: 48px; }
+  #clock { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

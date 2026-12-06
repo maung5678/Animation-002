@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  build.sh · Bash — the production pipeline of "พิณเขียว ตอน Hello, World!".
+#  Runs every language in dependency order. Each tool's messages are tagged
+#  "[lang] …" and collected in build/logs/build.log — the very log that the
+#  film's opening scene prints on its terminal (filtered by AWK).
+#
+#  usage: ./build.sh [world|check|film|qa|all|clean]      (default: world)
+#    world  all data, audio, subtitles and the web player   → build/web
+#    check  draw every frame once, record nothing, report any frame that throws
+#    film   render every frame and encode the MP4           → output/
+#           (a master at CRF 16, and a two-pass ~40 MB copy for sharing: *_web.mp4)
+#    qa     contact sheets of the finished film             → output/qa/
+# =============================================================================
+set -euo pipefail
+cd "$(dirname "$0")"
+
+B=build
+D=$B/data
+LOG=$B/logs/build.log
+WEB=$B/web
+OUT=output
+FILM=$OUT/pinkhiao_hello_world.mp4
+SHARE=$OUT/pinkhiao_hello_world_web.mp4
+mkdir -p "$B/bin" "$B/obj/java" "$B/obj/hs" "$B/obj/rust" "$D" "$B/audio" "$B/logs" "$WEB" "$OUT"
+
+# --- logging -----------------------------------------------------------------
+# (JVM "Picked up …" notices describe this machine, not the film: they are dropped)
+retag() { grep --line-buffered -v '^Picked up ' | sed -u -E "s/^\[[a-z0-9+]+\] //; s/^/[$1] /"; }
+log()   { local tag=$1; shift; printf '[%s] %s\n' "$tag" "$*" | tee -a "$LOG" >&2; }
+# run TAG cmd…      : everything the command prints is tagged and logged
+run() {
+  local tag=$1; shift
+  local tmp; tmp=$(mktemp)
+  local rc=0
+  "$@" >"$tmp" 2>&1 || rc=$?
+  retag "$tag" <"$tmp" | grep -v '^\[[a-z0-9+]*\] *$' | tee -a "$LOG" >&2 || true
+  rm -f "$tmp"
+  return $rc
+}
+# gen TAG OUT cmd…  : stdout is the product (written to OUT), stderr is logged
+gen() {
+  local tag=$1 out=$2; shift 2
+  local tmp; tmp=$(mktemp)
+  local rc=0
+  "$@" >"$out" 2>"$tmp" || rc=$?
+  retag "$tag" <"$tmp" | grep -v '^\[[a-z0-9+]*\] *$' | tee -a "$LOG" >&2 || true
+  rm -f "$tmp"
+  return $rc
+}
+stage() { printf '\n\033[1;32m== %s\033[0m\n' "$*" >&2; }
+
+# --- the world ---------------------------------------------------------------
+world() {
+  : >"$LOG"
+  log make "make world — พิณเขียว ตอน Hello, World!"
+
+  stage "SQL: the storyboard"
+  rm -f "$D/storyboard.db"
+  run sql sqlite3 "$D/storyboard.db" ".read story/storyboard.sql"
+  log sql "storyboard: $(sqlite3 "$D/storyboard.db" "SELECT (SELECT count(*) FROM scenes)||' scenes, '||(SELECT count(*) FROM beats)||' beats, '||(SELECT count(*) FROM sfx)||' sound cues'")"
+
+  stage "Assembly + Brainfuck: Hello, World!"
+  run asm nasm -f elf64 src/asm/bfvm.asm -o "$B/obj/bfvm.o"
+  run asm ld -o "$B/bin/bfvm" "$B/obj/bfvm.o"
+  run asm nasm -f elf64 src/asm/xorshift.asm -o "$B/obj/xorshift.o"
+  log asm "bfvm: $(stat -c %s "$B/bin/bfvm") byte static ELF, no libc · xorshift128+ for C"
+  gen bf "$D/hello.txt" "$B/bin/bfvm" src/bf/hello.bf
+  log bf "$(cat "$D/hello.txt")"
+
+  stage "Python: compile the timeline"
+  run py python3 src/python/compile_timeline.py "$D/storyboard.db" "$D" "$D/hello.txt"
+
+  stage "Scheme + C++: grow the tree"
+  gen scm "$D/lsystem.txt" guile --no-auto-compile src/scheme/lsystem.scm
+  run cpp g++ -O2 -std=c++17 -Wall -o "$B/bin/turtle" src/cpp/turtle.cpp
+  gen cpp "$D/tree.json" "$B/bin/turtle" <"$D/lsystem.txt"
+
+  stage "Haskell: OKLab palettes"
+  run hs ghc -O1 -v0 -outputdir "$B/obj/hs" -o "$B/bin/palette" src/haskell/Palette.hs
+  gen hs "$D/palettes.json" "$B/bin/palette"
+
+  stage "Fortran: spring physics"
+  run f90 gfortran -O2 -Wall -J "$B/obj" -o "$B/bin/springs" src/fortran/springs.f90
+  gen f90 "$D/springs.json" "$B/bin/springs"
+
+  stage "Java: Thai word timing"
+  run java env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS javac -d "$B/obj/java" src/java/ThaiTiming.java
+  run java env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -cp "$B/obj/java" ThaiTiming "$D/dialogue.tsv" "$D/dialogue_timing.json"
+
+  stage "Lua: the score"
+  run lua lua5.4 src/lua/score.lua "$D/timeline.lua" "$D/hello.txt" "$D/notes.txt"
+
+  stage "C: particles (fireflies follow the phin)"
+  run c gcc -O2 -Wall -o "$B/bin/particles" src/c/particles.c "$B/obj/xorshift.o" -lm
+  run c "$B/bin/particles" "$D/particles.cfg" "$D/notes.txt" "$D/particles.bin" "$D/particles.json"
+
+  stage "Rust: the synthesiser"
+  run rust env CARGO_TARGET_DIR="$PWD/$B/obj/rust" cargo build --release --quiet --manifest-path src/rust/synth/Cargo.toml
+  run rust "$B/obj/rust/release/synth" "$D/notes.txt" "$B/audio/music.wav" "$(python3 -c "import json;print(json.load(open('$D/timeline.json'))['duration'])")"
+
+  stage "Go: sound effects, voices and the mix"
+  run go go build -C src/go/sfxmix -o "$PWD/$B/bin/sfxmix" .
+  run go "$B/bin/sfxmix" "$D/cues.json" "$D/dialogue_timing.json" "$B/audio/music.wav" "$B/audio/soundtrack.wav"
+
+  stage "Ruby: subtitles"
+  run rb ruby src/ruby/subtitles.rb "$D/cues.json" "$D/dialogue_timing.json" "$D/timeline.json" "$B/audio"
+
+  stage "TypeScript: the character rig"
+  if command -v tsc >/dev/null; then run ts tsc -p src/ts/tsconfig.json
+  else run ts npx -y -p typescript@5 tsc -p src/ts/tsconfig.json; fi
+  log ts "rig.ts → $(wc -l <"$WEB/js/rig.js") lines of JavaScript"
+
+  stage "Perl: lines of code for the credits"
+  gen perl "$D/loc.json" perl src/perl/loc_credits.pl .
+
+  stage "COBOL: the production report"
+  # GnuCOBOL's default C flags re-define _FORTIFY_SOURCE that gcc already sets
+  run cobol env COB_CFLAGS="-finline-functions -O1" cobc -x -free -o "$B/bin/report" src/cobol/report.cob
+  python3 - "$D" >"$B/obj/stats.dat" <<'PY'
+import json, sys
+d = sys.argv[1]
+tl = json.load(open(f"{d}/timeline.json")); loc = json.load(open(f"{d}/loc.json"))
+pm = json.load(open(f"{d}/particles.json")); dl = json.load(open(f"{d}/dialogue_timing.json"))
+notes = sum(1 for l in open(f"{d}/notes.txt") if l.strip() and not l.startswith("#"))
+cues = len(json.load(open(f"{d}/cues.json"))["cues"])
+segs = len(json.load(open(f"{d}/tree.json")).get("segments", []))
+stats = {"FRAMES": tl["frames"], "FPS": tl["meta"]["fps"], "SECONDS": round(tl["duration"]), "LANGS": len(tl["languages"]),
+         "LOC": loc["total_code"], "NOTES": notes, "CUES": cues, "PARTS": sum(s["count"] for s in pm["systems"]),
+         "SEGS": segs, "WORDS": sum(len(l["words"]) for l in dl)}
+for k, v in stats.items(): print(f"{k:<10}{v:09d}")
+PY
+  gen cobol "$D/report.txt" "$B/bin/report" <"$B/obj/stats.dat"
+  log cobol "report: $(grep -c . "$D/report.txt") lines on green-bar paper"
+
+  stage "PHP + the web player"
+  rm -rf "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
+  mkdir -p "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
+  cp src/js/engine/*.js "$WEB/js/engine/"
+  cp src/web/style.css "$WEB/"
+  cp web/fonts/*.woff2 web/fonts/OFL.txt "$WEB/fonts/"
+  cp "$D"/{timeline,palettes,springs,tree,particles,dialogue_timing,loc}.json "$D"/{report.txt,notes.txt} "$WEB/data/"
+  base64 -w0 "$D/particles.bin" >"$WEB/data/particles.b64.txt"     # binary frames as text: any web host serves .txt
+  run web ffmpeg -y -loglevel error -i "$B/audio/soundtrack.wav" -codec:a libmp3lame -b:a 192k "$WEB/audio/soundtrack.mp3"
+  cp "$B/audio"/subs.*.vtt "$WEB/audio/"
+  log web "soundtrack.mp3 $(du -k "$WEB/audio/soundtrack.mp3" | cut -f1) KB · subtitles TH/EN"
+
+  stage "AWK: the boot log the film shows"
+  gen awk "$D/bootlog.json" awk -f src/awk/bootlog.awk "$LOG"
+  cp "$D/bootlog.json" "$WEB/data/"
+  gen php "$WEB/index.html" php src/php/index.php "$D/timeline.json" "$D/loc.json" src/glsl
+  log php "index.html: $(wc -c <"$WEB/index.html") bytes"
+  printf '\n\033[1;32mworld ready → %s/index.html\033[0m\n' "$WEB" >&2
+}
+
+check() {
+  [ -f "$WEB/index.html" ] || world
+  stage "JavaScript (Node + Playwright): draw every frame once, looking for errors"
+  node src/js/render/capture.mjs --web "$WEB" --check 1 --workers "${WORKERS:-4}" --tmp "$B/frames" \
+    2>&1 | retag node | tee "$B/logs/check.log" >&2
+}
+
+film() {
+  [ -f "$WEB/index.html" ] || world
+  stage "JavaScript (Node + Playwright): render every frame, ffmpeg: encode"
+  node src/js/render/capture.mjs --web "$WEB" --out "$FILM" --audio "$B/audio/soundtrack.wav" --subs "$B/audio" \
+    --workers "${WORKERS:-4}" --tmp "$B/frames" 2>&1 | retag node | tee "$B/logs/film.log" >&2
+
+  stage "ffmpeg: a lighter copy for sharing (two-pass H.264, film grain smoothed)"
+  # 2.6 Mbit/s of video + the master's AAC and subtitle tracks ≈ 40 MB for two minutes
+  local x264=(-c:v libx264 -preset slow -tune animation -b:v 2600k -maxrate 6000k -bufsize 12000k -pix_fmt yuv420p
+              -passlogfile "$B/obj/x264pass")
+  ffmpeg -v error -y -i "$FILM" -map 0:v "${x264[@]}" -pass 1 -an -sn -f null /dev/null
+  ffmpeg -v error -y -i "$FILM" -map 0 "${x264[@]}" -pass 2 -c:a copy -c:s copy -movflags +faststart "$SHARE"
+  rm -f "$B/obj"/x264pass*
+  log ffmpeg "$(basename "$FILM") $(du -m "$FILM" | cut -f1) MB · $(basename "$SHARE") $(du -m "$SHARE" | cut -f1) MB"
+}
+
+qa() {
+  stage "Python: QA contact sheets"
+  mkdir -p "$OUT/qa" "$B/qa"
+  local dur; dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$FILM")
+  rm -f "$B/qa"/*.png
+  python3 - "$dur" <<'PY' | while read -r t; do ffmpeg -v error -y -ss "$t" -i "$FILM" -frames:v 1 "$B/qa/f_$t.png"; done
+import sys
+d = float(sys.argv[1]); n = 48
+for i in range(n): print(f"{(i + 0.5) * d / n:.2f}")
+PY
+  python3 src/python/contact_sheet.py "$OUT/qa/contact_sheet.png" 6 400 $(ls "$B"/qa/f_*.png | sort -t_ -k2 -g)
+}
+
+case "${1:-world}" in
+  world) world ;;
+  check) check ;;
+  film)  film ;;
+  qa)    qa ;;
+  all)   world; film; qa ;;
+  clean) rm -rf "$B" "$OUT" ;;
+  *) echo "usage: $0 [world|check|film|qa|all|clean]" >&2; exit 2 ;;
+esac

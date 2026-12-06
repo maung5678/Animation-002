@@ -1,0 +1,16 @@
+[package]
+name = "pinkhiao-synth"
+version = "0.1.0"
+edition = "2021"
+description = "Renders the Lua score of 'Pin Khiao: Hello, World!' to a WAV file (std only)"
+
+[[bin]]
+name = "synth"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
