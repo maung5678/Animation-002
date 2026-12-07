@@ -244,6 +244,6 @@ if (subTracks.length) codecs.push("-c:s", "mov_text");
 subTracks.forEach((iso, i) => codecs.push(`-metadata:s:s:${i}`, `language=${iso}`, `-metadata:s:s:${i}`, `title=${iso === "tha" ? "ไทย" : "English"}`));
 await run("ffmpeg", ["-y", "-loglevel", "error", ...inputs, ...maps, ...codecs,
   "-metadata", `title=${tl.meta.title_th} ${tl.meta.episode_th} · ${tl.meta.title_en}`,
-  "-movflags", "+faststart", "-shortest", OUT]);
+  "-movflags", "+faststart", "-t", ((to - from) / fps).toFixed(3), OUT]);   // not -shortest: subtitles end early
 log(`film → ${path.relative(process.cwd(), OUT)}`);
 if (args.keep !== "1") await rm(TMP, { recursive: true, force: true });
