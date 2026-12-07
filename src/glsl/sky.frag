@@ -1,4 +1,4 @@
-// sky.frag · GLSL — the sky Pin Khiao conjures with his first snap.
+// sky.frag · GLSL — the sky Kek conjures with his first snap.
 // Gradients are OKLab ramps computed in Haskell (src/haskell/Palette.hs).
 
 uniform vec3  uSkyA[8];      // gradient of the current mood

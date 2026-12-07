@@ -1,31 +1,31 @@
-# พิณเขียว ตอน Hello, World!
+# เจ้าเก๊ก ตอน Hello, World!
 
 **การ์ตูนสั้นเล่าเรื่องความยาว 1:58 นาที ที่ทุกพิกเซลและทุกเสียงสร้างจากโค้ด 25 ภาษา**
 ไม่มีการวาดมือ ไม่ใช้ไฟล์เสียงสำเร็จรูป และไม่ใช้โปรแกรมตัดต่อ: `make film` แล้วได้ไฟล์หนังออกมาเลย
 
-*Pin Khiao — "Hello, World!": a two-minute cartoon in which every pixel and every sound is produced by code written in 25 languages ([English below](#english)).*
+*Kek — "Hello, World!": a two-minute cartoon in which every pixel and every sound is produced by code written in 25 languages ([English below](#english)).*
 
 ![ภาพจากหนัง](docs/stills/hero.jpg)
 
 | | |
 |---|---|
-| **ดูหนัง** | [`release/pinkhiao_hello_world_1080p.mp4`](release/pinkhiao_hello_world_1080p.mp4) |
+| **ดูหนัง** | [`release/kek_hello_world_1080p.mp4`](release/kek_hello_world_1080p.mp4) |
 | ภาพ | 1920×1080, 30 fps, H.264 · 3,549 เฟรม |
 | เสียง | 48 kHz สเตอริโอ: ดนตรี + เสียงประกอบ + เสียงพูดแบบ "บี๊บ" ตามวรรณยุกต์ไทย |
 | ซับไตเติล | ไทย / อังกฤษ (ฝังใน MP4 เปิดปิดได้จากเครื่องเล่น) |
-| ตัวละครต้นแบบ | [`reference/pinkhiao_reference.jpg`](reference/pinkhiao_reference.jpg) |
+| พิมพ์เขียวตัวละคร | [`reference/blueprint.jpg`](reference/blueprint.jpg) |
 | แผนการผลิตฉบับเต็ม | [`PLAN.md`](PLAN.md) |
 
 ## เรื่องย่อ
 
 1. **บูตเครื่อง**: จอเทอร์มินัลพิมพ์ `make world` แล้ว log จริงจากการ build โปรเจกต์นี้ก็ไหลขึ้นจอ ตามด้วยโปรแกรม Brainfuck ที่พิมพ์ว่า `Hello, World!`
-2. **กำเนิด**: ตัวอักษรโค้ดหมุนวนประกอบร่างเป็น **พิณเขียว** เขาทักทายว่า *"Hello, World!"* แต่รอบตัวว่างเปล่า… *"ช่างเถอะ เขียนเองก็ได้"*
+2. **กำเนิด**: ตัวอักษรโค้ดหมุนวนประกอบร่างเป็น **เจ้าเก๊ก** เขาทักทายว่า *"Hello, World!"* แต่รอบตัวว่างเปล่า… *"ช่างเถอะ เขียนเองก็ได้"*
 3. **สร้างโลก**: ดีดนิ้ว 4 ครั้ง ได้ท้องฟ้ายามเย็น เนินเขา ต้นไม้ fractal และกลีบดอกไม้ปลิว *"ง่ายจะตาย"*
 4. **บั๊กมาเยือน**: ด้วงแดงลาย `</>` คลานออกมาแทะโลกจนเพี้ยน
 5. **ไล่จับ**: วิ่งไล่ เบรกเลยจุด กระโดด พุ่งจับ… แล้วหน้าคะมำ
 6. **ไอเดีย**: หลอดไฟติด พิมพ์ `try { } catch (bug)` วงเล็บปีกกายักษ์บินไปขังเจ้าบั๊ก
 7. **ไม่ใช่บั๊ก แต่เป็นฟีเจอร์**: พิมพ์ `delete bug;` แล้วลังเล… ลบทิ้ง พิมพ์ `bug.isFeature = true;` แทน บั๊กกลายเป็นหิ่งห้อย โลกกลับมาสวยเหมือนเดิม
-8. **ลายพิณใต้แสงหิ่งห้อย**: กลางคืน พิณเขียวดีด **พิณ** ลายใหญ่ หิ่งห้อยกะพริบตามโน้ตแล้วเรียงเป็นรูปหัวใจ ปิดฉากด้วยท่าเท้าสะเอวหน้าเก๊กตามภาพต้นแบบ
+8. **ลายพิณใต้แสงหิ่งห้อย**: กลางคืน เจ้าเก๊กดีด **พิณ** ลายใหญ่ หิ่งห้อยกะพริบตามโน้ตแล้วเรียงเป็นรูปหัวใจ ปิดฉากด้วยท่าเท้าสะเอวหน้าเก๊กตามภาพต้นแบบ
 9. **จบ**: เครดิตไล่รายชื่อ 25 ภาษาพร้อมจำนวนบรรทัดโค้ดจริง รายงานการผลิตจาก COBOL แล้ว `$ exit`
 
 ![contact sheet](docs/stills/contact_sheet.jpg)
@@ -47,7 +47,7 @@
 | PHP | `src/php/index.php` | template ประกอบหน้า HTML และฝัง shader | 41 |
 | C | `src/c/particles.c` | ฟิสิกส์อนุภาค: กลีบดอก ฝุ่น ประกาย หิ่งห้อยที่กะพริบตามโน้ตพิณ | 310 |
 | Assembly x86-64 | `src/asm/` | ตัวสุ่ม xorshift128+ ให้ C และเครื่องรัน Brainfuck ขนาดเล็กที่ไม่ใช้ libc | 158 |
-| Brainfuck | `src/bf/hello.bf` | สร้างประโยคแรกของพิณเขียว "Hello, World!" | 14 |
+| Brainfuck | `src/bf/hello.bf` | สร้างประโยคแรกของเจ้าเก๊ก "Hello, World!" | 14 |
 | C++ | `src/cpp/turtle.cpp` | turtle graphics แปลง L-system เป็นกิ่งก้านพร้อมลำดับการงอก | 115 |
 | Scheme | `src/scheme/lsystem.scm` | เขียนกฎ L-system ของต้นไม้ (symbolic rewriting) | 31 |
 | Haskell | `src/haskell/Palette.hs` | พาเลตสีตามอารมณ์ฉาก ไล่สีในปริภูมิ OKLab | 107 |
@@ -88,7 +88,8 @@ TypeScript + JavaScript + GLSL ─► เว็บเพลเยอร์ ─No
 make world                  # ข้อมูล ดนตรี เสียง ซับ และเว็บเพลเยอร์ → build/web/  (~10 วินาที)
 make preview                # ดูแบบ real-time พร้อมเสียงที่ http://localhost:8080
 make check                  # วาดทุกเฟรมหนึ่งรอบ หาเฟรมที่ error (ไม่บันทึกภาพ)
-make film                   # render 3,549 เฟรม → output/pinkhiao_hello_world.mp4 และ *_web.mp4
+make film                   # render 3,549 เฟรม → output/kek_hello_world.mp4 และ *_web.mp4
+make showcase               # คลิป 24 วินาที: พิมพ์เขียว vs ตัวละครที่โค้ดวาด + ไฮไลต์ → output/kek_blueprint_showcase.mp4
 make qa                     # contact sheet 48 ภาพ → output/qa/contact_sheet.png
 ```
 
@@ -119,7 +120,7 @@ build/ · output/         ไฟล์ที่ build ได้ (ไม่เก
 
 ## เครดิต
 
-- ตัวละครพิณเขียวออกแบบตามภาพต้นแบบใน `reference/`
+- ตัวละครเจ้าเก๊กออกแบบตามภาพต้นแบบใน `reference/`
 - ฟอนต์ Kanit, Mali, Chakra Petch และ JetBrains Mono ใช้สัญญาอนุญาต SIL Open Font License 1.1 (`web/fonts/OFL.txt`)
 - ดนตรีและเสียงทั้งหมดสังเคราะห์จากโค้ดในโปรเจกต์นี้ ไม่มีไฟล์เสียงสำเร็จรูป
 
@@ -127,12 +128,12 @@ build/ · output/         ไฟล์ที่ build ได้ (ไม่เก
 
 ## English
 
-**Pin Khiao — "Hello, World!"** is a 1:58 cartoon (1920×1080, 30 fps, 48 kHz stereo, Thai and English subtitles)
+**Kek — "Hello, World!"** is a 1:58 cartoon (1920×1080, 30 fps, 48 kHz stereo, Thai and English subtitles)
 in which every frame and every sound comes from code in 25 languages. A green-shirted, smug little coder is born
 from a build log, writes his own world, meets a bug, chases it, cages it in a giant `try { } catch (bug)`, and then
-decides it is not a bug but a feature: it turns into a firefly that dances to his *phin*, the Isan lute he is named after.
+decides it is not a bug but a feature: it turns into a firefly that dances to his *phin*, the Isan lute.
 
-- **Watch:** [`release/pinkhiao_hello_world_1080p.mp4`](release/pinkhiao_hello_world_1080p.mp4)
+- **Watch:** [`release/kek_hello_world_1080p.mp4`](release/kek_hello_world_1080p.mp4)
 - **Build:** `./scripts/install-deps.sh && make film` (Ubuntu 24.04; no GPU needed). `make preview` plays it live in a browser.
 - **How:** SQL holds the storyboard; Python compiles it into one timeline that drives the pictures, the music and the subtitles.
   Scheme + C++ grow the tree, Haskell mixes the palettes in OKLab, Fortran solves the springs, C + x86-64 assembly run the

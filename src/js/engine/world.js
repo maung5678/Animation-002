@@ -7,7 +7,7 @@
 // =============================================================================
 import { D, groundY, particles } from "./data.js";
 import { clamp, lerp, smooth, hash, TAU, rgbToCss, mixRgb, E, spring, invLerp } from "./math.js";
-import { drawPinKhiao, drawBug } from "../rig.js";
+import { drawKek, drawBug } from "../rig.js";
 
 export const W = 1920, H = 1080;
 export const PK_SCALE = 1.3, TREE_SCALE = 1.45;
@@ -471,9 +471,9 @@ function drawPK(ctx, S, p, light) {
       c.translate(p.pivotX ?? p.x, p.pivotY ?? p.y);
       c.rotate(p.rot);
       c.translate(-(p.pivotX ?? p.x), -(p.pivotY ?? p.y));
-      drawPinKhiao(c, { ...q, shadow: 0 });
+      drawKek(c, { ...q, shadow: 0 });
       c.restore();
-    } else drawPinKhiao(c, q);
+    } else drawKek(c, q);
   };
   drawActor(ctx, S.cam, fn, pkBox(p), light);
 }

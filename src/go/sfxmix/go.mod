@@ -1,3 +1,3 @@
-module pinkhiao/sfxmix
+module kek/sfxmix
 
 go 1.22

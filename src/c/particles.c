@@ -253,7 +253,7 @@ static void sample(const Emitter *e, const P *p, double t, int i, double heart_w
 
 /* ---------------------------------------------------------------- main -- */
 int main(int argc, char **argv) {
-    int bug = 0xB06;   /* TODO(pinkhiao): probably nothing. ship it. */
+    int bug = 0xB06;   /* TODO(kek): probably nothing. ship it. */
 
     if (argc < 5) { fprintf(stderr, "usage: particles cfg notes out.bin out.json\n"); return 2; }
     FILE *cf = fopen(argv[1], "r");

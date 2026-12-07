@@ -17,7 +17,7 @@ beats    = JSON.parse(File.read(timeline_path))["beats"]
 
 Cue = Struct.new(:start, :stop, :th, :en, :who)
 
-speaker = { "pinkhiao" => ["พิณเขียว", "Pin Khiao"], "bug" => ["บั๊ก", "Bug"] }
+speaker = { "kek" => ["เจ้าเก๊ก", "Kek"], "bug" => ["บั๊ก", "Bug"] }
 
 cues = dialogue.map do |d|
   t   = timing.fetch(d["id"], {})

@@ -7,11 +7,11 @@
 # =============================================================================
 SOURCES := $(shell find src story web -type f) build.sh
 WEB     := build/web/index.html
-FILM    := output/pinkhiao_hello_world.mp4
+FILM    := output/kek_hello_world.mp4
 
 PORT    ?= 8080
 
-.PHONY: world check film qa preview all clean
+.PHONY: world check film showcase qa preview all clean
 world: $(WEB)
 
 $(WEB): $(SOURCES)
@@ -22,11 +22,14 @@ $(FILM): $(WEB)
 
 film: $(FILM)
 
+showcase: $(WEB)
+	./build.sh showcase
+
 check: $(WEB)
 	./build.sh check
 
 preview: $(WEB)
-	@echo "พิณเขียว ตอน Hello, World! → http://localhost:$(PORT)/  (Ctrl+C to stop)"
+	@echo "เจ้าเก๊ก ตอน Hello, World! → http://localhost:$(PORT)/  (Ctrl+C to stop)"
 	php -S 127.0.0.1:$(PORT) -t build/web
 
 qa: $(FILM)

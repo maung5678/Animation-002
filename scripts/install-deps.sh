@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  install-deps.sh · Bash — installs every compiler, interpreter and tool that
-#  "พิณเขียว ตอน Hello, World!" is built with (Debian / Ubuntu, tested on 24.04).
+#  "เจ้าเก๊ก ตอน Hello, World!" is built with (Debian / Ubuntu, tested on 24.04).
 #  Safe to run again: apt and npm skip what is already installed.
 #
 #  usage: ./scripts/install-deps.sh            install everything

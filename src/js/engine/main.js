@@ -39,7 +39,7 @@ async function fontsReady() {
     '500 40px "Chakra Petch"', '600 40px "Chakra Petch"', '500 40px "JetBrains Mono"', '700 40px "JetBrains Mono"',
   ];
   // load Thai and Latin subsets of every face
-  await Promise.all(specs.flatMap((f) => [document.fonts.load(f, "พิณเขียว"), document.fonts.load(f, "Hello, World! {}")]));
+  await Promise.all(specs.flatMap((f) => [document.fonts.load(f, "เจ้าเก๊ก"), document.fonts.load(f, "Hello, World! {}")]));
   await document.fonts.ready;
 }
 

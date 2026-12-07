@@ -6,7 +6,7 @@
 // =============================================================================
 import { D } from "./data.js";
 import { clamp, lerp, smooth, E, spring, TAU, hash } from "./math.js";
-import { drawPinKhiao, defaultPose, EXPR } from "../rig.js";
+import { drawKek, defaultPose, EXPR } from "../rig.js";
 
 const W = 1920, H = 1080;
 const MONO = '"JetBrains Mono", monospace';
@@ -17,7 +17,7 @@ const TECH = '"Chakra Petch", sans-serif';
 const langColor = (tag) => (D.tl.languages.find((l) => l.tag === tag || l.name.toLowerCase() === tag) || {}).color || "#9aa5ce";
 
 // ---------------------------------------------------------------- terminal --
-const PROMPT = [["pinkhiao", "#7cff9b"], ["@", "#9aa5ce"], ["world", "#6fb3d9"], [":~$ ", "#9aa5ce"]];
+const PROMPT = [["kek", "#7cff9b"], ["@", "#9aa5ce"], ["world", "#6fb3d9"], [":~$ ", "#9aa5ce"]];
 
 function termLines(t, rows) {
   // rows: [{t, kind, text, cps}] → array of span lines visible at time t
@@ -75,7 +75,7 @@ function drawTerminal(ctx, term) {
   ctx.fillStyle = "#7d8aa3";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("pinkhiao@world: ~ — bash — 1920×1080", W / 2, 33);
+  ctx.fillText("kek@world: ~ — bash — 1920×1080", W / 2, 33);
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   const { out, cursor } = termLines(t, rows);
@@ -370,14 +370,14 @@ function drawTitle(ctx, t, T) {
   ctx.font = `800 176px ${HEAD}`;
   ctx.lineWidth = 26;
   ctx.strokeStyle = "#0b2a16";
-  ctx.strokeText("พิณเขียว", 0, 0);
+  ctx.strokeText("เจ้าเก๊ก", 0, 0);
   ctx.lineWidth = 12;
   ctx.strokeStyle = "#ffffff";
-  ctx.strokeText("พิณเขียว", 0, 0);
+  ctx.strokeText("เจ้าเก๊ก", 0, 0);
   const g = ctx.createLinearGradient(0, -150, 0, 20);
   g.addColorStop(0, "#5fe08a"); g.addColorStop(1, "#14803c");
   ctx.fillStyle = g;
-  ctx.fillText("พิณเขียว", 0, 0);
+  ctx.fillText("เจ้าเก๊ก", 0, 0);
   // episode
   const k2 = spring("bouncy", t - tin - 0.25);
   ctx.save();
@@ -421,7 +421,7 @@ function drawEndCard(ctx, t, E0) {
   ctx.lineWidth = 10; ctx.strokeText("The End", 0, 80);
   ctx.fillStyle = "#ffe36b"; ctx.fillText("The End", 0, 80);
   ctx.restore();
-  // Pin Khiao pops in from the corner and winks
+  // Kek pops in from the corner and winks
   const pk = spring("bouncy", u - 0.9);
   if (pk > 0.01 && fadeOut < 1) {
     ctx.save();
@@ -429,7 +429,7 @@ function drawEndCard(ctx, t, E0) {
     const p = Object.assign(defaultPose(), EXPR[u > 1.6 && u < 2.1 ? "wink" : "smug"], {
       x: 1640, y: 1080 + 300 * (1 - pk) + 40, scale: 1.55, shadow: 0, headTilt: -0.12,
     });
-    drawPinKhiao(ctx, p);
+    drawKek(ctx, p);
     ctx.restore();
   }
 }
@@ -454,7 +454,7 @@ function drawCredits(ctx, t, C) {
   let y = 820 - scroll;
   ctx.font = `800 84px ${HEAD}`;
   ctx.fillStyle = "#5fe08a";
-  ctx.fillText("พิณเขียว", W / 2, y);
+  ctx.fillText("เจ้าเก๊ก", W / 2, y);
   ctx.font = `600 40px ${TECH}`;
   ctx.fillStyle = "#ffe36b";
   ctx.fillText("ตอน Hello, World!", W / 2, y + 60);

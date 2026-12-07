@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  build.sh · Bash — the production pipeline of "พิณเขียว ตอน Hello, World!".
+#  build.sh · Bash — the production pipeline of "เจ้าเก๊ก ตอน Hello, World!".
 #  Runs every language in dependency order. Each tool's messages are tagged
 #  "[lang] …" and collected in build/logs/build.log — the very log that the
 #  film's opening scene prints on its terminal (filtered by AWK).
 #
-#  usage: ./build.sh [world|check|film|qa|all|clean]      (default: world)
+#  usage: ./build.sh [world|check|film|showcase|qa|all|clean]   (default: world)
+#    showcase  the blueprint beside the code-drawn character + film highlights
 #    world  all data, audio, subtitles and the web player   → build/web
 #    check  draw every frame once, record nothing, report any frame that throws
 #    film   render every frame and encode the MP4           → output/
@@ -20,8 +21,8 @@ D=$B/data
 LOG=$B/logs/build.log
 WEB=$B/web
 OUT=output
-FILM=$OUT/pinkhiao_hello_world.mp4
-SHARE=$OUT/pinkhiao_hello_world_web.mp4
+FILM=$OUT/kek_hello_world.mp4
+SHARE=$OUT/kek_hello_world_web.mp4
 mkdir -p "$B/bin" "$B/obj/java" "$B/obj/hs" "$B/obj/rust" "$D" "$B/audio" "$B/logs" "$WEB" "$OUT"
 
 # --- logging -----------------------------------------------------------------
@@ -53,7 +54,7 @@ stage() { printf '\n\033[1;32m== %s\033[0m\n' "$*" >&2; }
 # --- the world ---------------------------------------------------------------
 world() {
   : >"$LOG"
-  log make "make world — พิณเขียว ตอน Hello, World!"
+  log make "make world — เจ้าเก๊ก ตอน Hello, World!"
 
   stage "SQL: the storyboard"
   rm -f "$D/storyboard.db"
@@ -137,7 +138,8 @@ PY
   rm -rf "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
   mkdir -p "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
   cp src/js/engine/*.js "$WEB/js/engine/"
-  cp src/web/style.css "$WEB/"
+  cp src/web/style.css src/web/showcase.html reference/blueprint.jpg "$WEB/"
+  cp src/js/showcase/showcase.js "$WEB/js/"
   cp web/fonts/*.woff2 web/fonts/OFL.txt "$WEB/fonts/"
   cp "$D"/{timeline,palettes,springs,tree,particles,dialogue_timing,loc}.json "$D"/{report.txt,notes.txt} "$WEB/data/"
   base64 -w0 "$D/particles.bin" >"$WEB/data/particles.b64.txt"     # binary frames as text: any web host serves .txt
@@ -176,6 +178,26 @@ film() {
   log ffmpeg "$(basename "$FILM") $(du -m "$FILM" | cut -f1) MB · $(basename "$SHARE") $(du -m "$SHARE" | cut -f1) MB"
 }
 
+# the "blueprint → code" card (showcase.html) followed by six moments of the film
+showcase() {
+  [ -f "$WEB/index.html" ] || world
+  stage "JavaScript + ffmpeg: blueprint → code showcase"
+  local R=(node src/js/render/capture.mjs --web "$WEB" --workers "${WORKERS:-4}" --chunk 30 --tmp "$B/frames_sc")
+  mkdir -p "$B/showcase"
+  "${R[@]}" --page showcase.html --from 0 --to 360 --out "$B/showcase/intro.mp4" 2>&1 | retag node >&2
+  local clips=("270 9" "1020 34" "1872 62.4" "2205 73.5" "2895 96.5" "3138 104.6") ins=(-i "$B/showcase/intro.mp4" -ss 22.5 -t 12 -i "$B/audio/music.wav")
+  local fc="[1:a]afade=t=in:d=0.3,afade=t=out:st=11.4:d=0.6[a0];" cat="[0:v][a0]" i=0
+  for c in "${clips[@]}"; do
+    set -- $c; i=$((i + 1))
+    "${R[@]}" --from "$1" --to $(($1 + 60)) --out "$B/showcase/clip$i.mp4" 2>&1 | retag node >&2
+    ins+=(-i "$B/showcase/clip$i.mp4" -ss "$2" -t 2 -i "$B/audio/soundtrack.wav")
+    fc+="[$((2 * i + 1)):a]afade=t=in:d=0.08,afade=t=out:st=1.85:d=0.15[a$i];"; cat+="[$((2 * i)):v][a$i]"
+  done
+  ffmpeg -v error -y "${ins[@]}" -filter_complex "${fc}${cat}concat=n=7:v=1:a=1[v][a]" -map "[v]" -map "[a]" \
+    -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$OUT/kek_blueprint_showcase.mp4"
+  log ffmpeg "kek_blueprint_showcase.mp4 $(du -m "$OUT/kek_blueprint_showcase.mp4" | cut -f1) MB"
+}
+
 qa() {
   stage "Python: QA contact sheets"
   mkdir -p "$OUT/qa" "$B/qa"
@@ -192,9 +214,10 @@ PY
 case "${1:-world}" in
   world) world ;;
   check) check ;;
+  showcase) showcase ;;
   film)  film ;;
   qa)    qa ;;
   all)   world; film; qa ;;
   clean) rm -rf "$B" "$OUT" ;;
-  *) echo "usage: $0 [world|check|film|qa|all|clean]" >&2; exit 2 ;;
+  *) echo "usage: $0 [world|check|film|showcase|qa|all|clean]" >&2; exit 2 ;;
 esac

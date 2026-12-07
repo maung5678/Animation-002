@@ -1,7 +1,7 @@
 ; =============================================================================
 ;  bfvm.asm  ·  x86-64 Assembly (NASM, Linux syscalls, no libc)
 ;  A tiny Brainfuck virtual machine.  It runs src/bf/hello.bf, and whatever
-;  that program prints becomes Pin Khiao's very first line of dialogue.
+;  that program prints becomes Kek's very first line of dialogue.
 ;
 ;  usage: bfvm program.bf
 ; =============================================================================

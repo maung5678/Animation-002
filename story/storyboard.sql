@@ -1,6 +1,6 @@
 -- ============================================================================
 --  storyboard.sql  ·  SQL (SQLite)
---  พิณเขียว ตอน Hello, World!  —  the production database.
+--  เจ้าเก๊ก ตอน Hello, World!  —  the production database.
 --
 --  This file is the single source of truth for *time* in the film.
 --  Scenes have absolute start times; everything else (beats, dialogue, sound
@@ -13,9 +13,9 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO meta VALUES
-  ('title_th', 'พิณเขียว'),
+  ('title_th', 'เจ้าเก๊ก'),
   ('episode_th', 'ตอน Hello, World!'),
-  ('title_en', 'Pin Khiao — Hello, World!'),
+  ('title_en', 'Kek — Hello, World!'),
   ('width', '1920'), ('height', '1080'), ('fps', '30'),
   ('sample_rate', '48000');
 
@@ -32,7 +32,7 @@ CREATE TABLE scenes (
 );
 INSERT INTO scenes VALUES
   (1, 's1_boot',   'บูตเครื่อง',            'Boot',              0.0,  7.0,  'terminal', NULL),
-  (2, 's2_birth',  'กำเนิดพิณเขียว',        'Birth',             7.0, 15.5,  'void',     'intro'),
+  (2, 's2_birth',  'กำเนิดเจ้าเก๊ก',        'Birth',             7.0, 15.5,  'void',     'intro'),
   (3, 's3_build',  'สร้างโลก',              'Building the World', 22.5, 22.0, 'sunset',   'build'),
   (4, 's4_bug',    'บั๊กมาเยือน',            'The Bug',          44.5, 12.0,  'sunset',   'sneak'),
   (5, 's5_chase',  'ไล่จับ',                'The Chase',        56.5, 10.0,  'sunset',   'chase'),
@@ -58,7 +58,7 @@ INSERT INTO beats VALUES
   ('s1_boot','log_ok',      3.40, 'build summary line'),
   ('s1_boot','type_bf',     3.80, 'types: ./bfvm hello.bf'),
   ('s1_boot','bf_out',      4.90, 'Brainfuck output'),
-  ('s1_boot','type_run',    5.45, 'types: ./pinkhiao'),
+  ('s1_boot','type_run',    5.45, 'types: ./kek'),
   ('s1_boot','crt_off',     6.25, 'CRT collapses to a dot'),
   -- S2 · birth
   ('s2_birth','dot',        0.00, 'single bright pixel'),
@@ -99,7 +99,7 @@ INSERT INTO beats VALUES
   ('s4_bug','to_tree',      3.00, 'crawls to the tree'),
   ('s4_bug','climb',        4.40, 'climbs the trunk'),
   ('s4_bug','bite_branch',  5.60, 'nom: branch glitches'),
-  ('s4_bug','bonk',         6.40, 'twig falls on Pin Khiao'),
+  ('s4_bug','bonk',         6.40, 'twig falls on Kek'),
   ('s4_bug','look_up',      6.90, 'looks up'),
   ('s4_bug','shock',        7.20, 'HEY!!'),
   ('s4_bug','blep',         8.50, 'bug sticks its tongue out'),
@@ -108,7 +108,7 @@ INSERT INTO beats VALUES
   -- S5 · chase (144 BPM)
   ('s5_chase','go',         0.00, 'anticipation, then run'),
   ('s5_chase','bug_stop',   2.00, 'bug stops dead'),
-  ('s5_chase','skid',       2.10, 'Pin Khiao overshoots, skids'),
+  ('s5_chase','skid',       2.10, 'Kek overshoots, skids'),
   ('s5_chase','turn',       2.90, 'turns around'),
   ('s5_chase','back',       3.30, 'chase back to the left'),
   ('s5_chase','jump',       4.90, 'leaps over the rock'),
@@ -156,7 +156,7 @@ CREATE TABLE dialogue (
   scene    TEXT NOT NULL,
   beat     TEXT NOT NULL,
   offset   REAL NOT NULL DEFAULT 0,
-  speaker  TEXT NOT NULL CHECK (speaker IN ('pinkhiao','bug')),
+  speaker  TEXT NOT NULL CHECK (speaker IN ('kek','bug')),
   emotion  TEXT NOT NULL,
   text_th  TEXT NOT NULL,
   text_en  TEXT NOT NULL,
@@ -165,18 +165,18 @@ CREATE TABLE dialogue (
 );
 -- text_th = '@BF' means: use the output of src/bf/hello.bf (run by the ASM VM)
 INSERT INTO dialogue VALUES
-  ( 1, 's2_birth', 'wave',        0.10, 'pinkhiao', 'smug',    '@BF',                               'Hello, World!',                        1.00),
-  ( 2, 's2_birth', 'look_around', 0.25, 'pinkhiao', 'puzzled', '...เอ๊ะ แล้วโลกอยู่ไหนล่ะ?',          '...wait, where is the world?',         0.70),
-  ( 3, 's2_birth', 'shrug',       0.10, 'pinkhiao', 'smug',    'ช่างเถอะ เขียนเองก็ได้',              'Whatever. I''ll just code one.',       0.80),
-  ( 4, 's3_build', 'easy',        0.00, 'pinkhiao', 'smug',    'ง่ายจะตาย',                          'Too easy.',                            0.90),
+  ( 1, 's2_birth', 'wave',        0.10, 'kek', 'smug',    '@BF',                               'Hello, World!',                        1.00),
+  ( 2, 's2_birth', 'look_around', 0.25, 'kek', 'puzzled', '...เอ๊ะ แล้วโลกอยู่ไหนล่ะ?',          '...wait, where is the world?',         0.70),
+  ( 3, 's2_birth', 'shrug',       0.10, 'kek', 'smug',    'ช่างเถอะ เขียนเองก็ได้',              'Whatever. I''ll just code one.',       0.80),
+  ( 4, 's3_build', 'easy',        0.00, 'kek', 'smug',    'ง่ายจะตาย',                          'Too easy.',                            0.90),
   ( 5, 's4_bug',   'bite_flower', 0.10, 'bug',      'mischief','แง้บ ๆ',                             '*nom nom*',                            0.40),
-  ( 6, 's4_bug',   'shock',       0.10, 'pinkhiao', 'shock',   'เฮ้ย!!',                             'HEY!!',                                0.60),
+  ( 6, 's4_bug',   'shock',       0.10, 'kek', 'shock',   'เฮ้ย!!',                             'HEY!!',                                0.60),
   ( 7, 's4_bug',   'blep',        0.30, 'bug',      'mischief','คิกคิก',                              '*giggle*',                             0.30),
-  ( 8, 's4_bug',   'point',       0.10, 'pinkhiao', 'angry',   'หยุดนะ เจ้าบั๊ก!',                    'Stop right there, you bug!',           0.50),
-  ( 9, 's5_chase', 'dizzy',       0.20, 'pinkhiao', 'dizzy',   'โอ๊ยยย...',                          'Owww...',                              0.70),
-  (10, 's6_idea',  'gotcha',      0.15, 'pinkhiao', 'smug',    'จับได้แล้ว!',                          'Gotcha!',                              0.90),
+  ( 8, 's4_bug',   'point',       0.10, 'kek', 'angry',   'หยุดนะ เจ้าบั๊ก!',                    'Stop right there, you bug!',           0.50),
+  ( 9, 's5_chase', 'dizzy',       0.20, 'kek', 'dizzy',   'โอ๊ยยย...',                          'Owww...',                              0.70),
+  (10, 's6_idea',  'gotcha',      0.15, 'kek', 'smug',    'จับได้แล้ว!',                          'Gotcha!',                              0.90),
   (11, 's7_heart', 'cage',        0.60, 'bug',      'sad',     '...',                                '...',                                  0.80),
-  (12, 's7_heart', 'feature',     0.00, 'pinkhiao', 'gentle',  'ไม่ใช่บั๊กหรอก... เป็นฟีเจอร์ต่างหาก',   'You''re not a bug... you''re a feature.', 1.10);
+  (12, 's7_heart', 'feature',     0.00, 'kek', 'gentle',  'ไม่ใช่บั๊กหรอก... เป็นฟีเจอร์ต่างหาก',   'You''re not a bug... you''re a feature.', 1.10);
 
 -- ------------------------------------------------------------ code panels ---
 -- Floating holographic code windows. erase = beat at which the code is
@@ -243,7 +243,7 @@ INSERT INTO terminal VALUES
   (3, 'log_ok',    'out',  '@SUMMARY',           0),
   (4, 'type_bf',   'type', './bfvm hello.bf',   17),
   (5, 'bf_out',    'out',  '@BF',               40),
-  (6, 'type_run',  'type', './pinkhiao',        18);
+  (6, 'type_run',  'type', './kek',        18);
 
 -- ------------------------------------------------------------------- sfx ---
 CREATE TABLE sfx (
@@ -372,7 +372,7 @@ INSERT INTO ground_terms VALUES
 CREATE TABLE places (name TEXT PRIMARY KEY, x REAL NOT NULL, y REAL, note TEXT);
 -- y NULL → standing on the near ground at x
 INSERT INTO places VALUES
-  ('pk_home',    960, NULL, 'where Pin Khiao is born / stands'),
+  ('pk_home',    960, NULL, 'where Kek is born / stands'),
   ('tree',      1390, NULL, 'L-system tree root'),
   ('lean',      1322, NULL, 'leaning spot left of the trunk'),
   ('bug_branch',1350, 470,  'branch the bug nibbles (and gets caught on)'),
@@ -423,7 +423,7 @@ CREATE TABLE languages (
 INSERT INTO languages VALUES
   ( 1, 'SQL',          'sql',  '#f0a030', 'ฐานข้อมูลสตอรี่บอร์ด จังหวะเวลาทั้งเรื่อง',       'storyboard database, all timing'),
   ( 2, 'Python',       'py',   '#4b8bbe', 'คอมไพล์ไทม์ไลน์ + contact sheet',               'timeline compiler, QA sheets'),
-  ( 3, 'TypeScript',   'ts',   '#3d8fe0', 'rig ตัวละคร พิณเขียว และบั๊ก',                  'character rigs'),
+  ( 3, 'TypeScript',   'ts',   '#3d8fe0', 'rig ตัวละคร เจ้าเก๊ก และบั๊ก',                  'character rigs'),
   ( 4, 'JavaScript',   'js',   '#f1e05a', 'เอนจินแอนิเมชัน กล้อง ท่าทาง ตัวจับเฟรม',          'animation engine, choreography, capture'),
   ( 5, 'GLSL',         'glsl', '#6fb3d9', 'ท้องฟ้า, glitch, iris, film grain',              'sky, glitch, iris, grain shaders'),
   ( 6, 'HTML',         'html', '#e96b4c', 'โครงหน้าเว็บเพลเยอร์',                         'player page'),

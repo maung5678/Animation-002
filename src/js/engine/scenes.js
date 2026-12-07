@@ -103,7 +103,7 @@ function finishPK(p, t, seed = 0) {
   const b = blink(t, seed);
   p.eyeL.open *= b;
   p.eyeR.open *= b;
-  const m = talk(t, "pinkhiao");
+  const m = talk(t, "kek");
   if (m > 0) p.mouthOpen = Math.max(p.mouthOpen, 0.25 + 0.75 * m);
   return p;
 }
@@ -338,7 +338,7 @@ function s2(S, t) {
   ])(t);
   const [sx, sy] = shakeAt(t, [[s2b("land"), 6, 10]]);
   Object.assign(S.cam, cam, { sx, sy });
-  // the dot + glyph swirl that forms Pin Khiao
+  // the dot + glyph swirl that forms Kek
   const hc = [960, gy(960) - 120 - 163 * PK_SCALE];
   const glow = smooth(s2b("dot"), s2b("dot") + 0.25, t) * (0.45 + 0.55 * smooth(s2b("glyphs_in"), s2b("head_draw"), t)) * (1 - smooth(s2b("head_draw") + 0.3, s2b("head_fill") + 0.25, t));
   if (t < s2b("head_fill") + 0.4) S.props.top.push({ kind: "glyphs", t0: s2b("glyphs_in"), x: hc[0], y: hc[1], glow });
@@ -346,7 +346,7 @@ function s2(S, t) {
   const r = E.outCubic(clamp((t - s2b("dot") - 0.1) / 1.0)) * 2.2;
   S.irisWorld = { x: hc[0], y: hc[1], r: r < 2.15 ? r : 3 };
   S.ui.title = { tin: s2b("title_in"), tout: s2b("title_out"), x: 1340, y: 500 };
-  if (t > s2b("eyes_open")) S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  if (t > s2b("eyes_open")) S.ui.bubbles.kek = pkBubbleAnchor(S, p);
   S.fx.uVignette = 0.38;
 }
 
@@ -469,7 +469,7 @@ function s3(S, t) {
     S.zones.push({ x: 1880, y: gy(1880) - 10, r: 60, s: 0.5 * pulse(rs, rs + 0.05, rs + 0.25, rs + 0.6, t) });
     if (t > rs + 0.05 && t < rs + 0.55) S.bug = finishBug(bugAt(1885, gy(1885) + 26, { facing: -1, alpha: 0.95, squash: 0.25, lid: 0.5 }), t);
   }
-  S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  S.ui.bubbles.kek = pkBubbleAnchor(S, p);
 }
 
 function pkBubbleAnchor(S, p) {
@@ -606,7 +606,7 @@ function s4(S, t) {
     const hc = headCenter(p);
     S.props.front.push({ kind: "shock", x: hc.x, y: hc.y, r: 92 * PK_SCALE, len: 34, u: E.outBack(clamp((t - b("shock")) / 0.2)), a0: -Math.PI * 0.95, span: Math.PI * 0.9, n: 7, alpha: 1 - smooth(b("shock") + 0.5, b("shock") + 0.8, t) });
   }
-  S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  S.ui.bubbles.kek = pkBubbleAnchor(S, p);
   S.ui.bubbles.bug = bugBubbleAnchor(S, bug);
 }
 
@@ -792,7 +792,7 @@ function s5(S, t) {
     const a = smooth(b("dizzy"), b("dizzy") + 0.2, t) * (1 - smooth(b("shake") + 0.1, b("shake") + 0.5, t));
     for (const front of [false, true]) (front ? S.props.front : S.props.mid).push({ kind: "stars", x: hc.x, y: hc.y - 70 * PK_SCALE, rx: 78 * PK_SCALE, ry: 18 * PK_SCALE, s: PK_SCALE, alpha: a, front });
   }
-  if (!p.rot) S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  if (!p.rot) S.ui.bubbles.kek = pkBubbleAnchor(S, p);
   S.ui.bubbles.bug = bugBubbleAnchor(S, bug);
 }
 
@@ -912,7 +912,7 @@ function s6(S, t) {
   const br = bracesFor(t, bug);
   if (br) S.props.front.push({ kind: "braces", ...br });
   if (t < b("clamp")) S.zones.push({ x: bug.x - 20, y: bug.y - 20, r: 60, s: 0.16 + 0.1 * Math.max(0, Math.sin(t * 9)) });
-  S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  S.ui.bubbles.kek = pkBubbleAnchor(S, p);
   // try/catch panel above the raised hand
   const pn = D.tl.panels.find((x) => x.grp === "p5");
   if (t > pn.t - 0.4 && t < pn.close + 0.5) {
@@ -1028,7 +1028,7 @@ function s7(S, t) {
     S.healWorld = { x: fx, y: fy, r: E.outCubic(clamp((t - T.heal) / 1.6)) * 2.4, s: 1 - smooth(T.heal + 1.0, T.heal + 1.8, t) };
   }
   if (bug.glow > 0.3) S.props.top.push({ kind: "firefly", x: bug.x - 26 * bug.scale * bug.facing, y: bug.y - 14 * bug.scale, size: 6, a: bug.glow, pulse: 0.3 });
-  S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  S.ui.bubbles.kek = pkBubbleAnchor(S, p);
   S.ui.bubbles.bug = bugBubbleAnchor(S, bug);
   if (t < b("transform")) {
     // caged: speak from beside the right brace, clear of the "catch (bug)" label
@@ -1186,7 +1186,7 @@ function s8(S, t) {
     const r = u < 0.6 ? lerp(1.6, 0.16, E.inOutCubic(u / 0.6)) : u < 0.95 ? 0.16 : lerp(0.16, 0, E.inCubic(clamp((u - 0.95) / 0.35)));
     S.irisWorld = { x: hc.x + 20, y: hc.y - 10, r };
   }
-  S.ui.bubbles.pinkhiao = pkBubbleAnchor(S, p);
+  S.ui.bubbles.kek = pkBubbleAnchor(S, p);
 }
 
 // ---------------------------------------------------------------- scene 9 --

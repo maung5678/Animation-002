@@ -32,7 +32,7 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
 const WEB = path.resolve(args.web || "build/web");
-const OUT = path.resolve(args.out || "output/pinkhiao_hello_world.mp4");
+const OUT = path.resolve(args.out || "output/kek_hello_world.mp4");
 const TMP = path.resolve(args.tmp || "build/frames");
 const AUDIO = args.audio ? path.resolve(args.audio) : null;
 const SUBS = args.subs ? path.resolve(args.subs) : null;
@@ -200,7 +200,7 @@ const total = queue.reduce((n, c) => n + c.b - c.a, 0);
 const cached = chunks.length - queue.length;
 
 const srv = await serve(WEB);
-const url = `http://127.0.0.1:${srv.address().port}/index.html?capture=1`;
+const url = `http://127.0.0.1:${srv.address().port}/${args.page || "index.html"}?capture=1`;   // --page showcase.html
 const t0 = Date.now();
 let done = 0;
 const progress = () => {

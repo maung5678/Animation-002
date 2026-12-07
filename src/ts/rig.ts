@@ -1,8 +1,8 @@
 // ============================================================================
 //  rig.ts  ·  TypeScript
-//  Character rigs for "พิณเขียว ตอน Hello, World!".
+//  Character rigs for "เจ้าเก๊ก ตอน Hello, World!".
 //
-//  PinKhiao — modelled on reference/pinkhiao_reference.jpg: a big round white
+//  Kek — modelled on reference/blueprint.jpg: a big round white
 //  head with a lavender under-shade, one round eye with a floating brow, one
 //  "smug" eye with a heavy flat lid, a lopsided smirk, a narrow green shirt
 //  and black stick limbs (hands-on-hips is his signature pose).
@@ -427,7 +427,7 @@ function drawMouth(ctx: Ctx, p: Pose, mx: number, inkW: number) {
 }
 
 // ------------------------------------------------------------- the hero --
-export function drawPinKhiao(ctx: Ctx, p: Pose): void {
+export function drawKek(ctx: Ctx, p: Pose): void {
   if (p.alpha <= 0.001) return;
   ctx.save();
   ctx.globalAlpha *= p.alpha;

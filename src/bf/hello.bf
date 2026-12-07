@@ -1,5 +1,5 @@
 hello dot bf  ·  Brainfuck
-Pin Khiao says his first words with this program
+Kek says his first words with this program
 it runs on the Assembly virtual machine in src slash asm slash bfvm dot asm
 note that comments here avoid all eight command characters on purpose
 

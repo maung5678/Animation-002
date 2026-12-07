@@ -1,7 +1,7 @@
 // =============================================================================
 //  voice.go · Go — the characters' voices. No words are recorded: every Thai
 //  syllable becomes one sung blip whose pitch glides along the tone contour
-//  Java read from the tone marks (p0 → p1, in semitones). Pin Khiao has a
+//  Java read from the tone marks (p0 → p1, in semitones). Kek has a
 //  warm, round voice; the bug squeaks (its contour already sits ~9 semitones up).
 // =============================================================================
 package main
@@ -24,7 +24,7 @@ var vowels = [][2]float64{{730, 1090}, {570, 840}, {530, 1840}, {320, 870}, {660
 
 func blip(b []float64, speaker string, k int) []float64 {
 	d, p0, p1, v := b[1], b[2], b[3], b[4]
-	base, bright, fmul := 247.0, 1.0, 1.0 // Pin Khiao: around B3
+	base, bright, fmul := 247.0, 1.0, 1.0 // Kek: around B3
 	if speaker == "bug" {
 		base, bright, fmul = 262.0, 1.8, 1.55
 	}

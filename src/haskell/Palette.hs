@@ -142,4 +142,4 @@ main = do
   putStrLn ("{\n \"space\": \"oklab\",\n \"moods\": {\n  " ++ moodJson ++ "\n },\n \"ramps\": {\n  " ++ rampJson ++ "\n }\n}")
   let Lab l _ _ = toOklab (hex "#1f8f3f")
   hPutStr stderr ("[hs] palettes: " ++ show (length moods) ++ " moods, " ++ show (length chain)
-    ++ " OKLab ramps; Pin Khiao's shirt green L=" ++ showFFloat (Just 3) l "" ++ "\n")
+    ++ " OKLab ramps; Kek's shirt green L=" ++ showFFloat (Just 3) l "" ++ "\n")
