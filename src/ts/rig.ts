@@ -286,8 +286,11 @@ function drawEye(ctx: Ctx, cx: number, cy: number, r: number, e: Eye, look: Vec,
     }
     ctx.stroke();
   } else {
-    const px = cx + (base.x + look.x * 0.45) * Rr, py = cy + (base.y + look.y * 0.4) * ry;
     const pr = Rr * 0.215 * e.pupil;
+    let ox = (base.x + look.x * 0.45) * Rr, oy = (base.y + look.y * 0.4) * ry;
+    const lim = Math.hypot(ox / (Rr - pr * 1.6), oy / Math.max(1, ry - pr * 1.6));
+    if (lim > 1) { ox /= lim; oy /= lim; }
+    const px = cx + ox, py = cy + oy;
     ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.ellipse(px, py, pr, pr * Math.min(1, ry / Rr + 0.15), 0, 0, Math.PI * 2);
@@ -321,7 +324,7 @@ function drawEye(ctx: Ctx, cx: number, cy: number, r: number, e: Eye, look: Vec,
 
   // the heavy lid line itself, overshooting on the outer side
   if (e.lid > 0.01) {
-    const x0 = cx - Rr * (side > 0 ? 1.17 : 1.28), x1 = cx + Rr * (side > 0 ? 1.28 : 1.17);
+    const x0 = cx - Rr * (side > 0 ? 1.1 : 1.12), x1 = cx + Rr * (side > 0 ? 1.18 : 1.1);
     ctx.lineWidth = inkW * 1.05;
     ctx.beginPath();
     ctx.moveTo(x0, lidAt(x0));
@@ -345,21 +348,24 @@ function drawMouth(ctx: Ctx, p: Pose, mx: number, inkW: number) {
     let cx = 6, top = 25, wid = 19, h = 6 + 15 * open, tilt = -0.08;
     if (kind === "smirk" || kind === "grinSide") { cx = 10; tilt = -0.16; }
     if (kind === "o") { cx = 6; wid = 8 + 4 * open; h = 11 + 6 * open; top = 26; tilt = 0; }
-    if (kind === "grin" || kind === "grinSide") { wid = 21; h = Math.max(h, 15); top = 22; }
+    if (kind === "grin" || kind === "grinSide") { wid = 20; h = Math.max(h, 12); top = 19; }
     if (kind === "teeth") { wid = 18; h = 9 + 6 * open; top = 27; tilt = 0.05; }
     ctx.save();
     ctx.translate(cx, top);
     ctx.rotate(tilt);
-    ctx.beginPath();
-    if (kind === "o") {
-      ctx.ellipse(0, h / 2, wid, h / 2, 0, 0, Math.PI * 2);
-    } else {
-      ctx.moveTo(-wid, 0);
-      ctx.quadraticCurveTo(0, 3, wid, 0);
-      ctx.quadraticCurveTo(wid * 0.75, h * 1.15, 0, h * 1.1);
-      ctx.quadraticCurveTo(-wid * 0.75, h * 1.15, -wid, 0);
-    }
-    ctx.closePath();
+    const shape = () => {
+      ctx.beginPath();
+      if (kind === "o") {
+        ctx.ellipse(0, h / 2, wid, h / 2, 0, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(-wid, 0);
+        ctx.quadraticCurveTo(0, 3, wid, 0);
+        ctx.quadraticCurveTo(wid * 0.75, h * 1.15, 0, h * 1.1);
+        ctx.quadraticCurveTo(-wid * 0.75, h * 1.15, -wid, 0);
+      }
+      ctx.closePath();
+    };
+    shape();
     ctx.fillStyle = "#3b1d2b";
     ctx.fill();
     ctx.save();
@@ -377,6 +383,8 @@ function drawMouth(ctx: Ctx, p: Pose, mx: number, inkW: number) {
       ctx.fill();
     }
     ctx.restore();
+    ctx.lineWidth = inkW * 0.8;
+    shape();                        // outline the mouth, not the tongue or the last tooth line
     ctx.stroke();
     ctx.restore();
     ctx.restore();
@@ -602,7 +610,7 @@ export function drawKek(ctx: Ctx, p: Pose): void {
     const near = (side: number) => 1 + 0.12 * side * turn;
     // left (big) eye
     ctx.save();
-    ctx.translate(-40.5, 1.5);
+    ctx.translate(-38.5, 1.5);
     ctx.scale(near(-1) * (1 - Math.max(0, -turn) * 0.18), 1);
     drawEye(ctx, 0, 0, 20.3, p.eyeL, lookV, { x: 0.6, y: 0.08 }, -1, p.spiral, p.spiralPhase, 3.1);
     ctx.restore();
