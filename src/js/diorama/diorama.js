@@ -148,8 +148,8 @@ const world = Mesh();
   // pebbles in the soil face
   for (let i = 0; i < 70; i++) { const q = rnd() * Math.PI * 2, r = isle(q) * 1.0, y = -0.3 - rnd() * 0.9; blob(world, Math.cos(q) * r, y, Math.sin(q) * r, 0.05 + rnd() * 0.07, hex("#cdbb9c")); }
   // the giant Enter key it all sits on
-  const kx = 6.3, top = -1.25, bot = -3.6, bev = 0.5;
-  const cap = hex("#c3c8d6"), side = hex("#b9bfcd");
+  const kx = 5.7, top = -1.25, bot = -3.6, bev = 0.5;
+  const cap = hex("#a9b0c2"), side = hex("#b9bfcd");
   const T = [[-kx, top, -kx], [kx, top, -kx], [kx, top, kx], [-kx, top, kx]];
   const B = [[-kx - bev, bot, -kx - bev], [kx + bev, bot, -kx - bev], [kx + bev, bot, kx + bev], [-kx - bev, bot, kx + bev]];
   quad(world, T[3], T[2], T[1], T[0], cap);
@@ -157,7 +157,7 @@ const world = Mesh();
   quad(world, B[0], B[1], B[2], B[3], hex("#9aa0b0"));
   // the tree (Scheme + C++ in the film; here a low-poly cousin)
   cylinder(world, [1.5, -0.05, -1.0], [1.35, 2.2, -1.05], 0.26, 0.15, hex("#6b4329"));
-  cylinder(world, [1.4, 1.5, -1.0], [0.6, 2.3, -0.75], 0.12, 0.07, hex("#6b4329"));
+  cylinder(world, [1.4, 1.5, -1.0], [0.6, 2.1, -0.2], 0.12, 0.07, hex("#6b4329"));
   cylinder(world, [1.4, 1.7, -1.0], [2.3, 2.5, -1.2], 0.11, 0.06, hex("#6b4329"));
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
@@ -169,7 +169,7 @@ const world = Mesh();
   const fc = ["#ffffff", "#ffd44d", "#ff7eb6", "#b9a6ff", "#ff9b54"];
   for (let i = 0; i < 140; i++) {
     const q = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * isle(q) * 0.94, x = Math.cos(q) * r, z = Math.sin(q) * r;
-    if (Math.hypot(x + 0.3, z - 0.9) < 1.3) continue;
+    if (Math.hypot(x + 0.3, z - 0.9) < 1.3 || (z > 0.6 && Math.abs(x) < 2.2)) continue;
     blob(world, x, ground(x, z) + 0.07, z, 0.045 + rnd() * 0.03, hex(fc[i % fc.length]), 1, 0.15);
   }
 }
@@ -177,11 +177,12 @@ const WORLD = upload(world);
 // the branch tip the bug bites off
 const chunkM = Mesh(); blob(chunkM, 0, 0, 0, 0.42, hex("#f2a7d4")); blob(chunkM, 0.25, 0.1, 0.1, 0.3, hex("#e889c2"));
 const CHUNK = upload(chunkM);
-const CHUNK_AT = [0.62, 2.42, -0.72];
+const CHUNK_AT = [0.55, 2.15, -0.15];
 const cloudM = Mesh();
 for (let i = 0; i < 14; i++) {
   const a = rnd() * Math.PI * 2, r = 7 + rnd() * 5;
-  for (let j = 0; j < 4; j++) blob(cloudM, Math.cos(a) * r + (rnd() - 0.5) * 2, -3.5 - rnd() * 3 + j * 0.2, Math.sin(a) * r + (rnd() - 0.5) * 2, 0.8 + rnd() * 0.9, [0.97, 0.97, 1], 0.55);
+  if (Math.sin(a) > 0.2) { for (let j = 0; j < 4; j++) rnd(), rnd(), rnd(); continue; }   // nothing between camera and island
+  for (let j = 0; j < 4; j++) blob(cloudM, Math.cos(a) * r + (rnd() - 0.5) * 2, -5.0 - rnd() * 2.5 + j * 0.2, Math.sin(a) * r + (rnd() - 0.5) * 2, 0.8 + rnd() * 0.9, [0.97, 0.97, 1], 0.55);
 }
 const CLOUDS = upload(cloudM);
 
@@ -203,7 +204,7 @@ function push(cd) {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cd.c); gl.generateMipmap(gl.TEXTURE_2D);
 }
-const kekC = Card(512, 640), bugC = Card(256, 256), braceC = Card(512, 256), shadowC = Card(128, 128), keyC = Card(512, 256), glowC = Card(128, 128);
+const kekC = Card(512, 640), bugC = Card(512, 512), braceC = Card(512, 256), shadowC = Card(128, 128), keyC = Card(512, 256), glowC = Card(128, 128);
 { const g = shadowC.ctx.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(20,30,40,0.55)"); g.addColorStop(1, "rgba(20,30,40,0)");
   shadowC.ctx.fillStyle = g; shadowC.ctx.fillRect(0, 0, 128, 128); push(shadowC);
   const h = glowC.ctx.createRadialGradient(64, 64, 0, 64, 64, 64); h.addColorStop(0, "rgba(255,250,170,1)"); h.addColorStop(0.25, "rgba(200,255,120,0.55)"); h.addColorStop(1, "rgba(120,255,120,0)");
@@ -228,15 +229,15 @@ const MOMENTS = [
   [19.0, "Camera", "rise into the night, the firefly heals the tree"],
 ];
 const WORDS = [
-  [0.3, 1.6, "ต้นไม้ของฉัน…"], [1.7, 3.0, "โดนแทะ!!"], [3.4, 4.9, "โลกที่เกิดจาก Enter", 0, 0.2],
-  [5.3, 6.9, "เจ้าบั๊ก!", 0, 0.2], [7.3, 8.9, "try {", 1], [9.3, 10.9, "} catch (bug)", 1], [11.3, 12.9, "…แง"],
+  [0.3, 1.6, "ต้นไม้ของฉัน…"], [1.7, 3.0, "โดนแทะ!!", 0, 0.2], [3.4, 4.9, "โลกที่เกิดจาก Enter", 0, 0.2],
+  [5.3, 6.9, "เจ้าบั๊ก!", 0, 0.2], [7.7, 8.9, "try {", 1], [9.3, 10.9, "} catch (bug)", 1], [11.3, 12.9, "…แง"],
   [13.3, 14.9, "delete bug; ?", 1], [15.3, 16.9, "bug.isFeature = true;", 1], [17.4, 18.9, "ไม่ใช่บั๊ก…"], [19.6, 22.6, "เป็นฟีเจอร์ต่างหาก"],
 ];
 const SHOTS = {                                // eye, target, fov
-  close: [[0.75, 1.9, 4.6], [0.65, 1.35, -0.2], 46],
+  close: [[0.6, 1.7, 4.4], [0.55, 1.45, -0.1], 46],
   wide:  [[-5.5, 6.5, 26.0], [-0.4, -1.4, 0], 36],
-  hero:  [[-0.55, 0.28, 4.3], [-0.3, 1.0, 0.9], 46],
-  cage:  [[1.5, 0.7, 4.6], [-0.2, 0.7, 0.9], 44],
+  hero:  [[-0.55, 0.32, 5.1], [-0.35, 0.95, 0.9], 52],
+  cage:  [[1.1, 0.95, 6.1], [-0.3, 0.85, 0.9], 48],
   night: [[-7.0, 6.5, 15.5], [0.2, 0.3, 0], 42],
 };
 function camera(t) {
@@ -245,7 +246,9 @@ function camera(t) {
   const cur = SHOTS[seq[i][1]], prev = i ? SHOTS[seq[i - 1][1]] : cur;
   const k = i ? ease((t - seq[i][0]) / (i === seq.length - 1 ? 3.2 : 1.1)) : 1;
   const drift = (t - seq[i][0]) * 0.03;      // a breath of dolly while a shot holds
-  const eye = mix3(prev[0], cur[0], k).map((v, j) => v * (1 - drift * (j === 1 ? 0 : 0.25)));
+  const eye = mix3(prev[0], cur[0], k);
+  if (prev[0][1] > cur[0][1]) eye[1] = lerp(prev[0][1], cur[0][1], k * k * k);   // come down last: never dive through the island
+  for (let j = 0; j < 3; j += 2) eye[j] *= 1 - drift * 0.25;
   return { eye, target: mix3(prev[1], cur[1], k), fov: lerp(prev[2], cur[2], k) };
 }
 function lightAt(t) {
@@ -263,7 +266,7 @@ function bugPos(t) {
   if (t < 1.6) return [CHUNK_AT[0] + 0.05, CHUNK_AT[1] - 0.18, CHUNK_AT[2] + 0.42];
   if (t < 2.5) { const u = (t - 1.6) / 0.9; return [lerp(CHUNK_AT[0] + 0.05, BUG[0], u), lerp(CHUNK_AT[1] - 0.18, 0, u * u) + Math.sin(u * Math.PI) * 0.3, lerp(-0.3, BUG[2], u)]; }
   if (t < 17.0) return BUG;
-  const u = t - 17.0, a = u * 1.6, r = ease(u / 2) * 1.7;           // the firefly circles the tree
+  const u = t - 17.0, a = u * 1.6 + 2.4, r = ease(u / 2) * 1.2;           // the firefly circles the tree
   return [1.45 + Math.cos(a) * r - (1 - ease(u / 2)) * 1.2, lerp(0.15, 2.2, ease(u / 2.5)) + Math.sin(u * 3) * 0.15, -1.0 + Math.sin(a) * r * 0.8 + (1 - ease(u / 2)) * 1.9];
 }
 function drawCards(t, cam, VP, L) {
@@ -271,27 +274,27 @@ function drawCards(t, cam, VP, L) {
   const pop = back((t - 5.0) / 0.5);
   if (pop > 0) {
     const p = Object.assign(defaultPose(), EXPR.smug);
-    const e = t < 7 ? "angry" : t < 9 ? "smug" : t < 11 ? "happy" : t < 15.2 ? "soft" : t < 19 ? "gentle" : "wink";
+    const e = t < 7 ? "angry" : t < 9 ? "smug" : t < 11 ? "happy" : t < 15.2 ? "sad" : t < 19 ? "gentle" : "wink";
     Object.assign(p, EXPR[e]);
     [p.armL, p.armR] = t >= 9 && t < 10.5 ? ARMS.up() : ARMS.hips();
-    p.x = 256; p.y = 620; p.scale = 2.45; p.shadow = 0; p.bob = Math.sin(t * 2.6) * 1.2; p.headTilt = t > 15.2 && t < 19 ? 0.1 : 0;
+    p.x = 256; p.y = 620; p.scale = 2.45; p.shadow = 0; p.bob = Math.sin(t * 2.6) * 1.2; p.headTilt = t > 15.2 && t < 19 ? 0.1 : 0; if (t > 5 && t < 19) { p.lookX = 0.9; p.lookY = 0.3; }
     if (Math.abs(((t + 0.3) % 3.3) - 0.08) < 0.08 && e !== "wink") { p.eyeL = { ...p.eyeL, open: 0 }; p.eyeR = { ...p.eyeR, open: 0 }; }
     kekC.ctx.clearRect(0, 0, 512, 640); drawKek(kekC.ctx, p); push(kekC);
     billboard(kekC, KEK, [1.5 * pop, 1.875 * pop], cam, VP, L, 0.55);
   }
   // the bug / firefly
-  const b = Object.assign(defaultBug(), { x: 128, y: 150, scale: 2.6, time: t });
+  const b = Object.assign(defaultBug(), { x: 256, y: 300, scale: 2.6, time: t });
   const bp = bugPos(t);
   b.facing = t < 17 ? 1 : -1;
   if (t < 1.6) { b.mood = "mischief"; b.tongue = Math.abs(Math.sin(t * 14)) * 0.8; b.squash = Math.sin(t * 14) * 0.06; }
   else if (t < 11) { b.mood = "mischief"; b.hop = t < 3 ? 0 : Math.abs(Math.sin(t * 5)) * -6; }
   else if (t < 17) { b.mood = "sad"; b.tear = ease((t - 11.6) / 1); b.tremble = 0.4; }
   if (t >= 17) { b.mood = "happy"; b.glow = 1; b.wings = 1; b.wingPhase = t * 40; }
-  bugC.ctx.clearRect(0, 0, 256, 256); drawBug(bugC.ctx, b); push(bugC);
-  billboard(bugC, bp, [0.62, 0.62], cam, VP, L, t >= 17 ? 0.1 : 0.55);
-  if (t >= 16.9) billboard(glowC, [bp[0], bp[1] - 0.55, bp[2]], [1.2, 1.2], cam, VP, L, 0, true, ease((t - 16.9) / 0.6));
+  bugC.ctx.clearRect(0, 0, 512, 512); drawBug(bugC.ctx, b); push(bugC);
+  billboard(bugC, [bp[0], bp[1] - 0.31, bp[2]], [1.24, 1.24], cam, VP, L, t >= 17 ? 0.1 : 0.55);
+  if (t >= 16.9) billboard(glowC, [bp[0], bp[1] - 0.55, bp[2]], [0.7, 0.7], cam, VP, L, 0, true, ease((t - 16.9) / 0.6));
   // the braces cage
-  const drop = t >= 9.0 && t < 17.3 ? ease((t - 9.0) / 0.55) : 0;
+  const drop = t >= 9.0 && t < 17.15 ? ease((t - 9.0) / 0.55) : 0;
   if (drop > 0) {
     braceC.ctx.clearRect(0, 0, 512, 256);
     braceC.ctx.font = '700 230px "JetBrains Mono", monospace'; braceC.ctx.textAlign = "center"; braceC.ctx.lineWidth = 16;
@@ -299,7 +302,7 @@ function drawCards(t, cam, VP, L) {
     const g = 150 - Math.min(1, (t - 9.4) / 0.25) * 40 * (t > 9.4 ? 1 : 0);
     for (const [s, x] of [["{", 256 - g], ["}", 256 + g]]) { braceC.ctx.strokeText(s, x, 205); braceC.ctx.fillText(s, x, 205); }
     push(braceC);
-    const fade = 1 - ease((t - 17.0) / 0.3);
+    const fade = 1 - ease((t - 16.95) / 0.2) * 0.6;
     billboard(braceC, [BUG[0], lerp(2.4, 0, drop), BUG[2] + 0.05], [1.3 * fade, 0.65 * fade], cam, VP, L, 0.2);
   }
 }
@@ -351,7 +354,7 @@ function sky(t, L) {
     out.globalAlpha = 1; }
 }
 function words(t) {
-  for (const [a, b, s, code, y = 0.73] of WORDS) {
+  for (const [a, b, s, code, y = 0.86] of WORDS) {
     if (t < a || t > b) continue;
     const k = back((t - a) / 0.25), f = 1 - clamp((t - (b - 0.2)) / 0.2);
     out.save(); out.translate(W / 2, H * y); out.scale(k, k); out.globalAlpha = f;
@@ -378,12 +381,12 @@ export function render(t) {
   // the bitten-off chunk: on the branch, falls and rolls, regrows in the last Moment
   let cm;
   if (t < 1.6) cm = translate(CHUNK_AT[0], CHUNK_AT[1] + bob, CHUNK_AT[2]);
-  else if (t < 19.6) { const u = clamp((t - 1.6) / 0.75); cm = translate(lerp(CHUNK_AT[0], -0.2, u), lerp(CHUNK_AT[1], 0.3, u * u) + bob, lerp(CHUNK_AT[2], -0.1, u), 1, u * 3); }
-  else { const u = ease((t - 19.6) / 1.2); cm = translate(lerp(-0.2, CHUNK_AT[0], u), lerp(0.3, CHUNK_AT[1], u) + bob + Math.sin(u * Math.PI) * 0.8, lerp(-0.1, CHUNK_AT[2], u), 1, (1 - u) * 3); }
+  else if (t < 19.6) { const u = clamp((t - 1.6) / 0.75); cm = translate(lerp(CHUNK_AT[0], -1.7, u), lerp(CHUNK_AT[1], 0.3, u * u) + bob, lerp(CHUNK_AT[2], -0.7, u), 1, u * 3); }
+  else { const u = ease((t - 19.6) / 1.2); cm = translate(lerp(-1.7, CHUNK_AT[0], u), lerp(0.3, CHUNK_AT[1], u) + bob + Math.sin(u * Math.PI) * 0.8, lerp(-0.7, CHUNK_AT[2], u), 1, (1 - u) * 3); }
   draw(CHUNK, cm, VP, cam, L);
   const VPb = mul(VP, translate(0, bob, 0));
-  decal(keyC, [0, -3.25 + bob, 6.62], [1, 0, 0], [6.4, 1.6], cam, VP, L);
-  decal(keyC, [6.62, -3.25 + bob, 0], [0, 0, -1], [6.4, 1.6], cam, VP, L);
+  decal(keyC, [0, -2.45 + bob, 6.12], [1, 0, 0], [4.4, 1.0], cam, VP, L);
+  decal(keyC, [6.12, -2.45 + bob, 0], [0, 0, -1], [4.4, 1.0], cam, VP, L);
   if (t >= 5) shadow(KEK, 1.0 * back((t - 5) / 0.5), cam, VPb, L);
   if (t >= 2.5 && t < 17) shadow(BUG, 0.5, cam, VPb, L);
   drawCards(t, cam, VPb, L);
