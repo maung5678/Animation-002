@@ -91,6 +91,7 @@ make check                  # วาดทุกเฟรมหนึ่งร�
 make film                   # render 3,549 เฟรม → output/kek_hello_world.mp4 และ *_web.mp4
 make showcase               # คลิป 24 วินาที: พิมพ์เขียว vs ตัวละครที่โค้ดวาด + ไฮไลต์ → output/kek_blueprint_showcase.mp4
 make diorama                # คลิปแนวตั้ง 23 วินาที สไตล์ diorama 3D ลอย → output/kek_diorama_short.mp4
+make gold                   # คลิปแนวตั้ง 111 วินาที "ซื้อทอง 80,000 แล้วไม่ขาย" (ดอยทองคำ = กราฟราคา) → output/kek_gold_80000.mp4
 make qa                     # contact sheet 48 ภาพ → output/qa/contact_sheet.png
 ```
 

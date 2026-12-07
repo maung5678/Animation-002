@@ -11,7 +11,7 @@ FILM    := output/kek_hello_world.mp4
 
 PORT    ?= 8080
 
-.PHONY: world check film showcase diorama qa preview all clean
+.PHONY: world check film showcase diorama gold qa preview all clean
 world: $(WEB)
 
 $(WEB): $(SOURCES)
@@ -24,6 +24,9 @@ film: $(FILM)
 
 diorama: $(WEB)
 	./build.sh diorama
+
+gold: $(WEB)
+	./build.sh gold
 
 showcase: $(WEB)
 	./build.sh showcase

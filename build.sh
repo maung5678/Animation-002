@@ -217,6 +217,22 @@ diorama() {
   log ffmpeg "kek_diorama_short.mp4 $(du -m "$OUT/kek_diorama_short.mp4" | cut -f1) MB"
 }
 
+# the gold short: "ซื้อทอง 80,000 แล้วไม่ขาย" in the diorama style, its own score in Python
+gold() {
+  [ -f "$WEB/index.html" ] || world
+  stage "Python (numpy): the gold short's score and sound effects"
+  mkdir -p "$B/audio" "$B/showcase"
+  python3 src/python/gold_score.py "$B/audio/gold.wav" 2>&1 | retag python >&2
+  stage "JavaScript + WebGL2 + ffmpeg: the gold short (9:16)"
+  cp src/web/gold.html "$WEB/"; cp src/js/gold/gold.js "$WEB/js/"           # never render a stale copy
+  node src/js/render/capture.mjs --web "$WEB" --page gold.html --w 1080 --h 1920 --from 0 --to 3345 --workers "${WORKERS:-4}" \
+    --chunk 90 --tmp "$B/frames_gold" --out "$B/showcase/gold_video.mp4" 2>&1 | retag node >&2
+  ffmpeg -v error -y -i "$B/showcase/gold_video.mp4" -i "$B/audio/gold.wav" -map 0:v -map 1:a \
+    -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -t 111.5 \
+    -movflags +faststart "$OUT/kek_gold_80000.mp4"
+  log ffmpeg "kek_gold_80000.mp4 $(du -m "$OUT/kek_gold_80000.mp4" | cut -f1) MB"
+}
+
 qa() {
   stage "Python: QA contact sheets"
   mkdir -p "$OUT/qa" "$B/qa"
@@ -235,6 +251,7 @@ case "${1:-world}" in
   check) check ;;
   showcase) showcase ;;
   diorama) diorama ;;
+  gold)  gold ;;
   film)  film ;;
   qa)    qa ;;
   all)   world; film; qa ;;
