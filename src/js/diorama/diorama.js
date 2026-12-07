@@ -248,6 +248,7 @@ function camera(t) {
   const drift = (t - seq[i][0]) * 0.03;      // a breath of dolly while a shot holds
   const eye = mix3(prev[0], cur[0], k);
   if (prev[0][1] > cur[0][1]) eye[1] = lerp(prev[0][1], cur[0][1], k * k * k);   // come down last: never dive through the island
+  else eye[1] = lerp(prev[0][1], cur[0][1], 1 - (1 - k) ** 3);                     // and rise first when pulling back
   for (let j = 0; j < 3; j += 2) eye[j] *= 1 - drift * 0.25;
   return { eye, target: mix3(prev[1], cur[1], k), fov: lerp(prev[2], cur[2], k) };
 }

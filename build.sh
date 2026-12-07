@@ -183,6 +183,7 @@ film() {
 showcase() {
   [ -f "$WEB/index.html" ] || world
   stage "JavaScript + ffmpeg: blueprint → code showcase"
+  cp src/web/showcase.html "$WEB/"; cp src/js/showcase/showcase.js "$WEB/js/"   # never render a stale copy
   local R=(node src/js/render/capture.mjs --web "$WEB" --workers "${WORKERS:-4}" --chunk 30 --tmp "$B/frames_sc")
   mkdir -p "$B/showcase"
   "${R[@]}" --page showcase.html --from 0 --to 360 --out "$B/showcase/intro.mp4" 2>&1 | retag node >&2
@@ -203,6 +204,7 @@ showcase() {
 diorama() {
   [ -f "$WEB/index.html" ] || world
   stage "JavaScript + WebGL2 + ffmpeg: the diorama short (9:16)"
+  cp src/web/diorama.html "$WEB/"; cp src/js/diorama/diorama.js "$WEB/js/"     # never render a stale copy
   mkdir -p "$B/showcase"
   node src/js/render/capture.mjs --web "$WEB" --page diorama.html --w 1080 --h 1920 --from 0 --to 690 --workers "${WORKERS:-4}" \
     --chunk 60 --tmp "$B/frames_dio" --out "$B/showcase/diorama_video.mp4" 2>&1 | retag node >&2

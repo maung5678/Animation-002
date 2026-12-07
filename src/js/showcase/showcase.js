@@ -1,7 +1,7 @@
 // =============================================================================
 //  showcase.js · JavaScript — "พิมพ์เขียว → โค้ด": a 12-second card that puts the
-//  blueprint image beside the character the TypeScript rig draws, lays one over
-//  the other to compare the lines, then shows how far the code takes it beyond
+//  blueprint image beside the character the TypeScript rig draws, wipes from the
+//  blueprint face to our redesign (level, equal eyes: the blueprint read cross-eyed), then shows how far the code takes it beyond
 //  a single still: every expression of the rig, alive.
 //  Capture: window.__pk.render(t) like the film, so capture.mjs records it.
 // =============================================================================
@@ -68,10 +68,10 @@ export function render(t) {
     ctx.font = '500 26px "JetBrains Mono", monospace'; ctx.fillStyle = "#7fb2ff";
     ctx.fillText("drawKek(ctx, pose)", rx + S / 2, Y + S + 104);
     ctx.globalAlpha = 1;
-  } else if (t < 8.2) {                             // 2 · overlay: a wipe compares the lines
+  } else if (t < 8.2) {                             // 2 · overlay: a wipe from the blueprint face to our redesigned one
     const u = t - 4.6, m = ease(u / 0.7);
     const S2 = 800, x = (W - S2) / 2, y = 160;
-    title("ซ้อนทับเทียบเส้นกับพิมพ์เขียว", 1);
+    title("พิมพ์เขียว → จัดวางหน้าใหม่ ไม่ให้ตาเหล่", 1);
     ctx.drawImage(img, x, y, S2, S2);
     const wipe = x + S2 * (0.5 + 0.42 * Math.sin((u - 0.7) * 1.9) * m);
     ctx.save(); ctx.beginPath(); ctx.rect(wipe, y, x + S2 - wipe, S2); ctx.clip();
@@ -79,7 +79,7 @@ export function render(t) {
     ctx.restore();
     ctx.fillStyle = "#ffe36b"; ctx.fillRect(wipe - 3, y - 10, 6, S2 + 20);
     label("◀ พิมพ์เขียว", wipe - 24, y + S2 + 60, 30, "#e8eefc", "right");
-    label("โค้ด ▶", wipe + 24, y + S2 + 56, 30, "#e8eefc", "left");
+    label("หน้าใหม่ ▶", wipe + 24, y + S2 + 56, 30, "#e8eefc", "left");
   } else {                                          // 3 · beyond the still: 14 expressions, alive
     const u = t - 8.2;
     title("จากภาพนิ่งภาพเดียว → 14 สีหน้า ท่าทาง และโลกทั้งใบ", ease(u / 0.5));

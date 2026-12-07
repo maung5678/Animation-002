@@ -608,27 +608,28 @@ export function drawKek(ctx: Ctx, p: Pose): void {
     ctx.save();
     ctx.translate(fx, 0);
     const near = (side: number) => 1 + 0.12 * side * turn;
-    // left (big) eye · both pupils share one gaze, so he never looks cross-eyed
+    // face layout (our own, not the blueprint's): two equal eyes, level and mirrored about the
+    // centre, pupils centred and sharing one gaze, mouth centred, so he never looks cross-eyed
     ctx.save();
-    ctx.translate(-38.5, 1.5);
+    ctx.translate(-27, -1);
     ctx.scale(near(-1) * (1 - Math.max(0, -turn) * 0.18), 1);
-    drawEye(ctx, 0, 0, 20.3, p.eyeL, lookV, { x: 0.28, y: 0.08 }, -1, p.spiral, p.spiralPhase, 3.1);
+    drawEye(ctx, 0, 0, 17.5, p.eyeL, lookV, { x: 0, y: 0.06 }, -1, p.spiral, p.spiralPhase, 3.1);
     ctx.restore();
     // right (smug) eye
     ctx.save();
-    ctx.translate(14.6, 6.1);
+    ctx.translate(27, -1);
     ctx.scale(near(1) * (1 - Math.max(0, turn) * 0.18), 1);
-    drawEye(ctx, 0, 0, 19.5, p.eyeR, lookV, { x: 0.28, y: 0.06 }, 1, p.spiral, p.spiralPhase + 1.3, 3.1);
+    drawEye(ctx, 0, 0, 17.5, p.eyeR, lookV, { x: 0, y: 0.06 }, 1, p.spiral, p.spiralPhase + 1.3, 3.1);
     ctx.restore();
 
     if (p.blush > 0.01) {
       ctx.save();
       ctx.globalAlpha *= p.blush * 0.55;
       ctx.fillStyle = "#ff8fa8";
-      for (const bx of [-46, 36]) { ctx.beginPath(); ctx.ellipse(bx, 26, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill(); }
+      for (const bx of [-40, 40]) { ctx.beginPath(); ctx.ellipse(bx, 26, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
-    drawMouth(ctx, p, p.mouthX + turn * 4, R.line);
+    drawMouth(ctx, p, p.mouthX - 8 + turn * 4, R.line);   // the mouth shapes are drawn ~8 px right of centre
     if (p.tear > 0.01) {
       ctx.save();
       ctx.globalAlpha *= Math.min(1, p.tear);
@@ -636,7 +637,7 @@ export function drawKek(ctx: Ctx, p: Pose): void {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.6;
       const ty = 20 + 10 * (p.tear % 1);
-      ctx.beginPath(); ctx.ellipse(-52, ty, 3.4, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-36, ty, 3.4, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
