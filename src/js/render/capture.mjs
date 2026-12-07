@@ -130,7 +130,7 @@ async function worker(pw, url, id, queue, fps, progress) {
   const browser = await pw.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const failures = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: +(args.w || 1920), height: +(args.h || 1080) }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => log(`worker ${id} page error:`, e.message));
     let canvas = await open(page, url);
     // after a failure: reload the page; if even that fails the browser is gone,

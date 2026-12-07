@@ -7,6 +7,7 @@
 #
 #  usage: ./build.sh [world|check|film|showcase|qa|all|clean]   (default: world)
 #    showcase  the blueprint beside the code-drawn character + film highlights
+#    diorama   a 9:16 short: floating 3D diorama, 6 layers, one change per Moment
 #    world  all data, audio, subtitles and the web player   → build/web
 #    check  draw every frame once, record nothing, report any frame that throws
 #    film   render every frame and encode the MP4           → output/
@@ -138,8 +139,8 @@ PY
   rm -rf "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
   mkdir -p "$WEB/data" "$WEB/js/engine" "$WEB/fonts" "$WEB/audio"
   cp src/js/engine/*.js "$WEB/js/engine/"
-  cp src/web/style.css src/web/showcase.html reference/blueprint.jpg "$WEB/"
-  cp src/js/showcase/showcase.js "$WEB/js/"
+  cp src/web/style.css src/web/showcase.html src/web/diorama.html reference/blueprint.jpg "$WEB/"
+  cp src/js/showcase/showcase.js src/js/diorama/diorama.js "$WEB/js/"
   cp web/fonts/*.woff2 web/fonts/OFL.txt "$WEB/fonts/"
   cp "$D"/{timeline,palettes,springs,tree,particles,dialogue_timing,loc}.json "$D"/{report.txt,notes.txt} "$WEB/data/"
   base64 -w0 "$D/particles.bin" >"$WEB/data/particles.b64.txt"     # binary frames as text: any web host serves .txt
@@ -198,6 +199,22 @@ showcase() {
   log ffmpeg "kek_blueprint_showcase.mp4 $(du -m "$OUT/kek_blueprint_showcase.mp4" | cut -f1) MB"
 }
 
+# a vertical short in the floating-diorama style (WebGL world + the same 2D rig), one layer per Moment
+diorama() {
+  [ -f "$WEB/index.html" ] || world
+  stage "JavaScript + WebGL2 + ffmpeg: the diorama short (9:16)"
+  mkdir -p "$B/showcase"
+  node src/js/render/capture.mjs --web "$WEB" --page diorama.html --w 1080 --h 1920 --from 0 --to 690 --workers "${WORKERS:-4}" \
+    --chunk 60 --tmp "$B/frames_dio" --out "$B/showcase/diorama_video.mp4" 2>&1 | retag node >&2
+  local M=$B/audio/music.wav S=$B/audio/soundtrack.wav
+  ffmpeg -v error -y -i "$B/showcase/diorama_video.mp4" -ss 44.5 -t 7.3 -i "$M" -ss 70.5 -t 4.3 -i "$M" -ss 77.0 -t 6.3 -i "$M" \
+    -ss 91.0 -t 6.3 -i "$M" -ss 50.05 -t 0.6 -i "$S" -ss 50.85 -t 0.6 -i "$S" -ss 73.35 -t 0.9 -i "$S" -ss 84.85 -t 1.8 -i "$S" \
+    -filter_complex "[1:a][2:a]acrossfade=d=0.3[m1];[m1][3:a]acrossfade=d=0.3[m2];[m2][4:a]acrossfade=d=0.3,afade=t=out:st=22.2:d=0.8,volume=0.85[mus];[5:a]adelay=1550|1550[s1];[6:a]adelay=2450|2450[s2];[7:a]adelay=9350|9350[s3];[8:a]adelay=16950|16950[s4];[mus][s1][s2][s3][s4]amix=inputs=5:normalize=0:duration=first,alimiter=limit=0.89[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -t 23 \
+    -movflags +faststart "$OUT/kek_diorama_short.mp4"
+  log ffmpeg "kek_diorama_short.mp4 $(du -m "$OUT/kek_diorama_short.mp4" | cut -f1) MB"
+}
+
 qa() {
   stage "Python: QA contact sheets"
   mkdir -p "$OUT/qa" "$B/qa"
@@ -215,9 +232,10 @@ case "${1:-world}" in
   world) world ;;
   check) check ;;
   showcase) showcase ;;
+  diorama) diorama ;;
   film)  film ;;
   qa)    qa ;;
   all)   world; film; qa ;;
   clean) rm -rf "$B" "$OUT" ;;
-  *) echo "usage: $0 [world|check|film|showcase|qa|all|clean]" >&2; exit 2 ;;
+  *) echo "usage: $0 [world|check|film|showcase|diorama|qa|all|clean]" >&2; exit 2 ;;
 esac
