@@ -608,17 +608,17 @@ export function drawKek(ctx: Ctx, p: Pose): void {
     ctx.save();
     ctx.translate(fx, 0);
     const near = (side: number) => 1 + 0.12 * side * turn;
-    // left (big) eye
+    // left (big) eye · both pupils share one gaze, so he never looks cross-eyed
     ctx.save();
     ctx.translate(-38.5, 1.5);
     ctx.scale(near(-1) * (1 - Math.max(0, -turn) * 0.18), 1);
-    drawEye(ctx, 0, 0, 20.3, p.eyeL, lookV, { x: 0.6, y: 0.08 }, -1, p.spiral, p.spiralPhase, 3.1);
+    drawEye(ctx, 0, 0, 20.3, p.eyeL, lookV, { x: 0.28, y: 0.08 }, -1, p.spiral, p.spiralPhase, 3.1);
     ctx.restore();
     // right (smug) eye
     ctx.save();
     ctx.translate(14.6, 6.1);
     ctx.scale(near(1) * (1 - Math.max(0, turn) * 0.18), 1);
-    drawEye(ctx, 0, 0, 19.5, p.eyeR, lookV, { x: -0.2, y: 0.03 }, 1, p.spiral, p.spiralPhase + 1.3, 3.1);
+    drawEye(ctx, 0, 0, 19.5, p.eyeR, lookV, { x: 0.28, y: 0.06 }, 1, p.spiral, p.spiralPhase + 1.3, 3.1);
     ctx.restore();
 
     if (p.blush > 0.01) {
