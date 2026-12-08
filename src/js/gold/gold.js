@@ -318,7 +318,7 @@ const WORDS = [                                           // [from, to, text, co
   [0.15, 1.7, "ซื้อทอง 80,000", "y"], [1.7, 3.3, "แล้วไม่ขาย…\nตอนนี้เขาเป็นยังไง?", "w"],
   [3.5, 6.0, "วันนี้ทองเหลือ 57,000", "r"], [6.0, 8.6, "ขาดทุนบาทละ 2 หมื่นกว่า", "r"],
   [8.8, 11.6, "แต่เขาพูดประโยคเดียว", "w"], [11.6, 14.4, "ที่ทำให้ทั้งคอมเมนต์\nต้องหยุดอ่าน", "y"],
-  [14.4, 16.8, "ดูให้จบ แล้วจะรู้ว่า\nทำไมเขายังไม่ขาย", "w"],
+  [14.4, 16.8, "ฟังให้จบ แล้วจะรู้ว่า\nทำไมเขายังไม่ขาย", "w"],
   [17.3, 19.8, "ย้อนกลับไป… ทอง 63,800", "w"], [19.8, 22.4, "ร้านทองเงียบกริบ", "w"],
   [22.8, 25.4, "ทองแตะ 80,000", "g"], [25.4, 28.0, "ร้านแน่นจนแทบแตก!", "y"],
   [28.4, 31.0, "กฎคนส่วนน้อยรวย", "y"], [31.0, 33.6, "ตอนถูก… คนกลัว", "w"], [33.6, 36.2, "ตอนแพง… คนมั่นใจ", "w"],
@@ -349,7 +349,7 @@ const BUBBLES = [
   [84.2, 89.8, "อยากไปซื้อค่ะ แต่หมดกระสุน", 0, 2, "n"],
 ];
 
-// the gold price on the ticker, per second of the story
+// the gold price, per second of the story (it moves the price ball on the ridge)
 function price(t) {
   if (t < 0.6) return 80000;
   if (t < 2.2) { const u = ease((t - 0.6) / 1.6); return 80000 - 23000 * u + Math.sin(u * 18) * 600 * (1 - u); }
@@ -544,28 +544,6 @@ function words(t) {
     out.restore();
   }
 }
-function ticker(t) {
-  const vis = Math.min(clamp(t / 0.2), 1 - clamp((t - 70.2) / 0.4) + clamp((t - 80.6) / 0.6) - clamp((t - 101.6) / 0.4) * 2);
-  if (vis <= 0.01) return;
-  const p = Math.round(price(t) / 100) * 100, past = flashback(t);
-  const up = past && t > 22.6, down = !past && p < 80000;
-  const col = down ? "#ff4a5c" : up ? "#38e07a" : "#ffe14d";
-  out.save(); out.globalAlpha = clamp(vis);
-  out.fillStyle = "rgba(12,16,30,0.78)"; roundRect(out, W / 2 - 330, 46, 660, 200, 40); out.fill();
-  out.lineWidth = 5; out.strokeStyle = past ? "#d9b67a" : "#f2c14e"; out.stroke();
-  out.font = '700 40px "Mali", sans-serif'; out.fillStyle = "#e9e3d0"; out.textAlign = "center";
-  out.fillText(past ? "ย้อนกลับไป · ราคาทองบาทละ" : "วันนี้ · ราคาทองบาทละ", W / 2, 100);
-  const shake = t > 0.6 && t < 2.2 ? Math.sin(t * 70) * 6 : 0;
-  out.font = '800 124px "Kanit", sans-serif'; out.fillStyle = col; out.lineWidth = 10; out.strokeStyle = "#111";
-  const txt = p.toLocaleString("en-US");
-  out.strokeText(txt, W / 2 + 30 + shake, 222); out.fillText(txt, W / 2 + 30 + shake, 222);
-  out.beginPath();                                         // ▲ / ▼ drawn, not typed
-  const ax = W / 2 - 230, ay = 180;
-  if (down) { out.moveTo(ax - 30, ay - 26); out.lineTo(ax + 30, ay - 26); out.lineTo(ax, ay + 26); }
-  else { out.moveTo(ax - 30, ay + 26); out.lineTo(ax + 30, ay + 26); out.lineTo(ax, ay - 26); }
-  out.closePath(); out.fillStyle = col; out.fill();
-  out.restore();
-}
 function pill(text, x, y, bg, fg = "#fff", size = 54, a = 1, keep = true) {
   out.save(); out.globalAlpha = a;
   out.font = `800 ${size}px "Kanit", sans-serif`; const w = out.measureText(text).width + size * 0.9, h = size * 1.45;
@@ -686,7 +664,17 @@ function cta(t) {
 }
 
 // ------------------------------------------------------------------ frame --
-export function render(t) {
+// The picture runs on its own 111.5 s story clock; gold_timing.json (written by
+// gold_timing.py from the voice-over takes) maps real time onto it.
+let WARP = null, REAL = DUR;
+function storyTime(t) {
+  if (!WARP) return t;
+  let i = 0; while (i + 2 < WARP.length && t >= WARP[i + 1][0]) i++;
+  const [r0, s0] = WARP[i], [r1, s1] = WARP[i + 1];
+  return r1 > r0 ? lerp(s0, s1, clamp((t - r0) / (r1 - r0))) : s1;
+}
+export function render(tReal) {
+  const t = storyTime(tReal);
   const L = lightAt(t), cam = camera(t);
   const VP0 = mul(perspective((cam.fov * Math.PI) / 180, W / H, 0.1, 120), lookAt(cam.eye, cam.target));
   const bob = Math.sin(t * 0.8) * 0.07, VP = mul(VP0, translate(0, bob, 0));
@@ -738,7 +726,6 @@ export function render(t) {
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, `rgba(0,0,20,${0.32 + 0.3 * L.sepia})`);
   out.fillStyle = v; out.fillRect(0, 0, W, H);
   spotlight(L, kekS);
-  ticker(t);
   rulePins(t, VP);
   lossChip(t, kekS);
   loopRing(t, VP);
@@ -746,7 +733,7 @@ export function render(t) {
   words(t);
   cta(t);
   if (t < 0.12) { out.fillStyle = `rgba(255,255,255,${1 - t / 0.12})`; out.fillRect(0, 0, W, H); }   // a flash, not a fade-in
-  const f = clamp((DUR - t) / 0.6);
+  const f = clamp((REAL - tReal) / 0.6);
   if (f < 1) { out.fillStyle = `rgba(0,0,0,${1 - f})`; out.fillRect(0, 0, W, H); }
 }
 
@@ -755,10 +742,14 @@ await Promise.all([
 ].flatMap((f) => [document.fonts.load(f, "ซื้อทอง 80,000 ร้านทองคำ"), document.fonts.load(f, "0123456789,.+-=?!…→·%")]));
 await document.fonts.ready;
 paintStatic();
-window.__pk = { render: (t) => { render(t); return true; }, duration: DUR, fps: 30, frames: Math.round(DUR * 30), moments: MOMENTS };
+try {
+  const r = await fetch("gold_timing.json", { cache: "no-store" });
+  if (r.ok) { const j = await r.json(); WARP = j.anchors; REAL = j.duration; }
+} catch { /* no voice-over yet: the story clock is the real clock */ }
+window.__pk = { render: (t) => { render(t); return true; }, duration: REAL, fps: 30, frames: Math.round(REAL * 30), moments: MOMENTS };
 window.__pkReady = true;
 if (!new URLSearchParams(location.search).has("capture")) {
   const t0 = performance.now();
-  const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  const loop = () => { render(((performance.now() - t0) / 1000) % REAL); requestAnimationFrame(loop); };
   loop();
 }

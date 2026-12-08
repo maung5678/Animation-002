@@ -5,14 +5,28 @@
 #  price falling off the summit, a sepia music box for the flashback, a pop for
 #  each comment, a loop that speeds up, a heartbeat under the spotlight, a
 #  typewriter for the answer, and a sunrise. Deterministic: same input, same file.
-#  usage: gold_score.py OUT.wav
+#  With a timing file (gold_timing.py) every cue follows the picture as it is
+#  stretched to the voice-over, the takes are laid in, and the music and effects
+#  duck under the voice.
+#  usage: gold_score.py OUT.wav [TIMING.json]
 # =============================================================================
+import json
+import subprocess
 import sys
 import wave
 import numpy as np
 
 SR = 44100
-DUR = 111.5
+STORY = 111.5
+TIMING = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {"duration": STORY, "anchors": [[0, 0], [STORY, STORY]], "lines": []}
+_AR, _AS = np.array([a[0] for a in TIMING["anchors"]]), np.array([a[1] for a in TIMING["anchors"]])
+
+
+def R(s):                           # story time → real time, through the picture's own map
+    return float(np.interp(s, _AS, _AR))
+
+
+DUR = TIMING["duration"]
 N = int(DUR * SR)
 rng = np.random.default_rng(80000)
 mus = np.zeros((2, N), np.float32)
@@ -36,7 +50,7 @@ def put(buf, t, x, gain=1.0, pan=0.0):
 
 def env(n, a, r):                   # attack / release envelope in seconds
     e = np.ones(n, np.float32)
-    na, nr = max(1, int(a * SR)), max(1, int(r * SR))
+    na, nr = min(n, max(1, int(a * SR))), min(n, max(1, int(r * SR)))   # a short last bar must still fit
     e[:na] = np.linspace(0, 1, na)
     e[-nr:] *= np.linspace(1, 0, nr)
     return e
@@ -91,6 +105,7 @@ def chord(name, octv=3):
 
 def section(t0, t1, prog, beat, style, gain=1.0):
     """chords every bar of 4 beats; style draws the figure inside each bar"""
+    t0, t1 = R(t0), R(t1)
     bar, k, t = beat * 4, 0, t0
     while t < t1 - 0.05:
         c = prog[k % len(prog)]
@@ -121,7 +136,7 @@ def section(t0, t1, prog, beat, style, gain=1.0):
 # ------------------------------------------------------------------ music --
 B = 60 / 96
 # 0–3.2  hook: a stab, then the fall
-put(mus, 0.0, pad(chord("Am", 3) + [hz("A2")], 3.0, 0.16))
+put(mus, 0.0, pad(chord("Am", 3) + [hz("A2")], R(3.2) - 0.2, 0.16))
 # 3.2–17 the loss, then the open loop (a ticking clock from 8.6)
 section(3.2, 17.0, ["Am", "F", "C", "G"], B, "arp", 0.9)
 # 17–38.6 flashback: a music box, brighter when the price climbs
@@ -130,23 +145,23 @@ section(22.6, 38.6, ["C", "G", "Am", "F"], B, "box", 1.1)
 # 38.8–61.8 the comments: playful pizzicato
 section(38.8, 61.8, ["F", "C", "Dm", "C"], B, "pizz", 1.0)
 # 61.8–70.2 the loop: an arpeggio that keeps speeding up, round and round
-t, k, step = 61.8, 0, B / 2
+t, k, step = R(61.8), 0, B / 2
 ring = [hz(n) for n in ["A3", "C4", "E4", "A4", "E4", "C4"]]
-while t < 70.0:
+while t < R(70.0):
     put(mus, t, pluck(ring[k % 6] * (1 + 0.06 * (k // 12)), 0.3), 0.12, pan=np.sin(k * 0.8) * 0.6)
     t += step; k += 1; step = max(0.085, step * 0.975)
-put(mus, 61.8, pad(chord("Am", 3), 8.4, 0.10))
+put(mus, R(61.8), pad(chord("Am", 3), R(70.2) - R(61.8), 0.10))
 riser = tone(220, 2.0, ((1, 1),)) * np.linspace(0, 1, int(2.0 * SR)) ** 2
-put(mus, 68.2, riser * np.sin(np.linspace(0, 1, len(riser)) * 60) ** 2, 0.10)
+put(mus, R(70.2) - 2.0, riser * np.sin(np.linspace(0, 1, len(riser)) * 60) ** 2, 0.10)
 # 70.2–80.4 the silence: one low note now and then
 for i, n in enumerate(["A2", "F2", "C3", "E2"]):
-    put(mus, 71.2 + i * 2.4, tone(hz(n), 2.2, ((1, 1), (2, 0.3)), decay=1.2, a=0.01, r=0.4), 0.22)
+    put(mus, R(71.2 + i * 2.4), tone(hz(n), 2.2, ((1, 1), (2, 0.3)), decay=1.2, a=0.01, r=0.4), 0.22)
 # 80.6–90 everyone laughs along: warm and light
 section(80.6, 90.0, ["C", "G", "Am", "F"], B, "warm", 1.0)
 # 90–102 sunrise: a hopeful swell and a small melody
 section(90.0, 102.0, ["F", "C", "G", "Am"], B * 1.2, "warm", 0.9)
 for i, n in enumerate(["E5", "G5", "A5", "G5", "E5", "D5", "C5", "D5", "E5", "C5"]):
-    put(mus, 91.0 + i * 1.05, bell(hz(n), 1.6), 0.08, pan=0.2)
+    put(mus, R(91.0 + i * 1.05), bell(hz(n), 1.6), 0.08, pan=0.2)
 # 102–111.5 the question: upbeat
 section(102.0, 111.5, ["C", "G", "Am", "F"], B * 0.8, "arp", 1.1)
 
@@ -201,55 +216,71 @@ def stop():                          # a record winding down into the silence
     return (np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.3 * env(n, 0.005, 0.2) * (1 - t / d)).astype(np.float32)
 
 
-put(sfx, 0.0, boom(), 0.9)
-put(sfx, 0.0, ching(), 0.25, pan=0.2)
-put(sfx, 0.6, slide_down(1.6), 0.22)
-put(sfx, 2.2, boom(), 0.5)
-for i in range(int((17.0 - 8.6) / B)):
-    put(sfx, 8.6 + i * B, tick(), 0.25, pan=0.5 * (-1) ** i)
-put(sfx, 3.2, whoosh(1.0), 0.35)
-put(sfx, 16.8, whoosh(0.8), 0.35)            # into the flashback
-put(sfx, 22.9, ching(), 0.35, pan=-0.3)
-put(sfx, 24.6, ching(), 0.25, pan=0.3)
+put(sfx, R(0.0), boom(), 0.9)
+put(sfx, R(0.0), ching(), 0.25, pan=0.2)
+put(sfx, R(0.6), slide_down(1.6), 0.22)
+put(sfx, R(2.2), boom(), 0.5)
+for i in range(int((R(17.0) - R(8.6)) / B)):
+    put(sfx, R(8.6) + i * B, tick(), 0.25, pan=0.5 * (-1) ** i)
+put(sfx, R(3.2), whoosh(1.0), 0.35)
+put(sfx, R(16.8), whoosh(0.8), 0.35)            # into the flashback
+put(sfx, R(22.9), ching(), 0.35, pan=-0.3)
+put(sfx, R(24.6), ching(), 0.25, pan=0.3)
 for i in range(10):
-    put(sfx, 22.7 + i * 0.12, pop(), 0.12, pan=-0.6 + i * 0.13)   # the queue pops in
-put(sfx, 38.6, slide_down(0.8), 0.18)
+    put(sfx, R(22.7 + i * 0.12), pop(), 0.12, pan=-0.6 + i * 0.13)   # the queue pops in
+put(sfx, R(38.6), slide_down(0.8), 0.18)
 for i in range(8):
-    put(sfx, 38.9 + i * 0.1, pop(), 0.1, pan=-0.5 + i * 0.14)
+    put(sfx, R(38.9 + i * 0.1), pop(), 0.1, pan=-0.5 + i * 0.14)
 BUBBLES = [41.0, 42.6, 44.6, 46.2, 48.2, 52.2, 53.8, 55.6, 57.0, 59.0, 72.8, 75.0, 84.2]
 for i, t0 in enumerate(BUBBLES):
-    put(sfx, t0, pop(), 0.3, pan=-0.3 if i % 2 == 0 else 0.3)
-put(sfx, 51.4, whoosh(0.5), 0.3)
-put(sfx, 61.8, whoosh(0.8), 0.3)
-put(sfx, 70.2, stop(), 0.5)
+    put(sfx, R(t0), pop(), 0.3, pan=-0.3 if i % 2 == 0 else 0.3)
+put(sfx, R(51.4), whoosh(0.5), 0.3)
+put(sfx, R(61.8), whoosh(0.8), 0.3)
+put(sfx, R(70.2), stop(), 0.5)
 for i in range(11):
-    put(sfx, 70.9 + i * 0.86, heart(), 0.5)
+    put(sfx, R(70.9 + i * 0.86), heart(), 0.5)
 t = 75.3
 while t < 79.2:                              # the answer is typed out
-    put(sfx, t, tick(), 0.12, pan=0.2)
+    put(sfx, R(t), tick(), 0.12, pan=0.2)
     t += 1 / 16 * (1 + 0.3 * np.sin(t * 7))
-put(sfx, 80.6, whoosh(0.6), 0.3)
-put(sfx, 90.0, whoosh(1.4), 0.25)
-put(sfx, 102.2, pop(), 0.3)
-put(sfx, 102.9, pop(), 0.3)
+put(sfx, R(80.6), whoosh(0.6), 0.3)
+put(sfx, R(90.0), whoosh(1.4), 0.25)
+put(sfx, R(102.2), pop(), 0.3)
+put(sfx, R(102.9), pop(), 0.3)
 t = 103.2
 while t < 108.0:
-    put(sfx, t, pop(), 0.12, pan=-0.4 if int((t - 103.2) / 0.6) % 2 == 0 else 0.4)
+    put(sfx, R(t), pop(), 0.12, pan=-0.4 if int((t - 103.2) / 0.6) % 2 == 0 else 0.4)
     t += 0.6
-put(sfx, 105.0, whoosh(0.5), 0.2)
-put(sfx, 108.6, whoosh(0.5), 0.2)
+put(sfx, R(105.0), whoosh(0.5), 0.2)
+put(sfx, R(108.6), whoosh(0.5), 0.2)
+
+# ------------------------------------------------------------------- voice --
+voice = np.zeros(N, np.float32)
+for ln in TIMING["lines"]:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", ln["file"], "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    x -= x.mean()
+    x *= 10 ** (-17 / 20) / (np.sqrt((x ** 2).mean()) + 1e-9)      # every take at the same level
+    i = int(ln["at"] * SR); x = x[: max(0, N - i)]
+    voice[i:i + len(x)] += x
 
 # --------------------------------------------------------------------- mix --
-# the music ducks under the silence and swells at the sunrise
 tt = np.arange(N) / SR
-duck = np.ones(N, np.float32)
-duck[(tt >= 70.2) & (tt < 80.4)] = 0.35
-duck = lowpass(np.concatenate([duck, np.ones(2205, np.float32)]), 2205)[:N]
-mix = mus * duck * 1.0 + sfx
+# the voice leads: music sinks under it, effects step back a little
+talk = lowpass(np.concatenate([np.abs(voice), np.zeros(int(0.25 * SR), np.float32)]), int(0.25 * SR))[:N]
+talk = np.clip(talk / 0.02, 0, 1)
+duck_m = 1 - 0.62 * talk
+duck_s = 1 - 0.35 * talk
+# and the music drops away for the silence under the spotlight
+quiet = np.ones(N, np.float32)
+quiet[(tt >= R(70.2)) & (tt < R(80.4))] = 0.35
+quiet = lowpass(np.concatenate([quiet, np.ones(2205, np.float32)]), 2205)[:N]
+mix = mus * quiet * duck_m * 0.9 + sfx * duck_s * 0.55 + voice[None, :] * 1.0
 fade = np.clip((DUR - tt) / 1.2, 0, 1) * np.clip(tt / 0.01, 0, 1)
 mix *= fade
-mix = np.tanh(mix * 1.6) / np.tanh(1.6) * 0.9            # soft limiter
+mix = np.tanh(mix * 1.3) / np.tanh(1.3) * 0.92            # soft limiter
 pcm = (np.clip(mix, -1, 1) * 32767).astype("<i2").T.copy()
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-print(f"gold_score: {DUR:.1f} s, peak {np.abs(mix).max():.2f}")
+print(f"gold_score: {DUR:.1f} s, {len(TIMING['lines'])} voice lines, peak {np.abs(mix).max():.2f}")

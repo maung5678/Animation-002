@@ -217,20 +217,28 @@ diorama() {
   log ffmpeg "kek_diorama_short.mp4 $(du -m "$OUT/kek_diorama_short.mp4" | cut -f1) MB"
 }
 
-# the gold short: "ซื้อทอง 80,000 แล้วไม่ขาย" in the diorama style, its own score in Python
+# the gold short: "ซื้อทอง 80,000 แล้วไม่ขาย" in the diorama style, its own score in Python.
+# Voice-over takes in assets/voice/gold/<id>.wav (lines in src/data/gold_narration.tsv)
+# stretch the picture to fit them; with none, the short runs on its own 111.5 s clock.
 gold() {
   [ -f "$WEB/index.html" ] || world
-  stage "Python (numpy): the gold short's score and sound effects"
   mkdir -p "$B/audio" "$B/showcase"
-  python3 src/python/gold_score.py "$B/audio/gold.wav" 2>&1 | retag python >&2
-  stage "JavaScript + WebGL2 + ffmpeg: the gold short (9:16)"
+  stage "Python: fit the picture to the voice-over"
   cp src/web/gold.html "$WEB/"; cp src/js/gold/gold.js "$WEB/js/"           # never render a stale copy
-  node src/js/render/capture.mjs --web "$WEB" --page gold.html --w 1080 --h 1920 --from 0 --to 3345 --workers "${WORKERS:-4}" \
+  python3 src/python/gold_timing.py src/data/gold_narration.tsv assets/voice/gold "$WEB/gold_timing.json" 2>&1 | retag python >&2
+  local dur; dur=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["duration"])' "$WEB/gold_timing.json")
+  stage "Python (numpy): the gold short's score, effects and voice mix"
+  python3 src/python/gold_score.py "$B/audio/gold.wav" "$WEB/gold_timing.json" 2>&1 | retag python >&2
+  stage "JavaScript + WebGL2 + ffmpeg: the gold short (9:16)"
+  local frames; frames=$(python3 -c 'import sys; print(round(float(sys.argv[1]) * 30))' "$dur")
+  node src/js/render/capture.mjs --web "$WEB" --page gold.html --w 1080 --h 1920 --from 0 --to "$frames" --workers "${WORKERS:-4}" \
     --chunk 90 --tmp "$B/frames_gold" --out "$B/showcase/gold_video.mp4" 2>&1 | retag node >&2
+  # loudness for phones and social feeds: -14 LUFS, peaks under -1.5 dBTP
   ffmpeg -v error -y -i "$B/showcase/gold_video.mp4" -i "$B/audio/gold.wav" -map 0:v -map 1:a \
-    -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -t 111.5 \
+    -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 \
+    -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -t "$dur" \
     -movflags +faststart "$OUT/kek_gold_80000.mp4"
-  log ffmpeg "kek_gold_80000.mp4 $(du -m "$OUT/kek_gold_80000.mp4" | cut -f1) MB"
+  log ffmpeg "kek_gold_80000.mp4 · ${dur} s · $(du -m "$OUT/kek_gold_80000.mp4" | cut -f1) MB"
 }
 
 qa() {
