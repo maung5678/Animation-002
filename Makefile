@@ -11,7 +11,7 @@ FILM    := output/kek_hello_world.mp4
 
 PORT    ?= 8080
 
-.PHONY: world check film showcase diorama gold qa preview all clean
+.PHONY: world check film showcase diorama gold gold-voice qa preview all clean
 world: $(WEB)
 
 $(WEB): $(SOURCES)
@@ -27,6 +27,10 @@ diorama: $(WEB)
 
 gold: $(WEB)
 	./build.sh gold
+
+# a synthetic Thai voice-over (gTTS, online) for the gold short; recorded takes with the same names win
+gold-voice:
+	python3 src/python/gold_tts.py src/data/gold_narration.tsv assets/voice/gold
 
 showcase: $(WEB)
 	./build.sh showcase
