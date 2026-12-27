@@ -5,9 +5,11 @@
 #  "[lang] …" and collected in build/logs/build.log — the very log that the
 #  film's opening scene prints on its terminal (filtered by AWK).
 #
-#  usage: ./build.sh [world|check|film|showcase|qa|all|clean]   (default: world)
+#  usage: ./build.sh [world|check|film|showcase|diorama|gold|ep|ep-STYLE|ep-vs|qa|all|clean]   (default: world)
 #    showcase  the blueprint beside the code-drawn character + film highlights
 #    diorama   a 9:16 short: floating 3D diorama, 6 layers, one change per Moment
+#    ep        "เจ้าเก๊ก ตอน บั๊กตัวสุดท้าย" in four looks (dio · paper · pixel · comic) + a side-by-side contest
+#    ep-STYLE  one look only (ep-dio, ep-paper, ep-pixel, ep-comic); ep-vs the contest video from them
 #    world  all data, audio, subtitles and the web player   → build/web
 #    check  draw every frame once, record nothing, report any frame that throws
 #    film   render every frame and encode the MP4           → output/
@@ -51,6 +53,48 @@ gen() {
   return $rc
 }
 stage() { printf '\n\033[1;32m== %s\033[0m\n' "$*" >&2; }
+
+# --- เจ้าเก๊ก ตอน บั๊กตัวสุดท้าย: one episode, four looks -------------------------
+EP_STYLES=(dio paper pixel comic)
+ep_prep() {
+  [ -f "$WEB/index.html" ] || world
+  mkdir -p "$B/audio" "$B/ep"
+  if [ src/ts/rig.ts -nt "$WEB/js/rig.js" ]; then
+    if command -v tsc >/dev/null; then run ts tsc -p src/ts/tsconfig.json; else run ts npx -y -p typescript@5 tsc -p src/ts/tsconfig.json; fi
+  fi
+  cp src/web/ep_*.html "$WEB/"; cp src/js/ep/*.js "$WEB/js/"                  # never render a stale copy
+  stage "Python: the voices (gTTS, only for missing takes), the beats fitted to them, lip sync"
+  python3 src/python/ep_tts.py src/data/bug_episode.json assets/voice/bug 2>&1 | retag python >&2
+  python3 src/python/ep_timing.py src/data/bug_episode.json assets/voice/bug "$WEB/ep_timing.json" "$OUT/kek_bug.srt" 2>&1 | retag python >&2
+}
+ep_style() {          # ep_style STYLE: the soundtrack, the frames and the finished file of one look
+  local st=$1 dur frames
+  dur=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["duration"])' "$WEB/ep_timing.json")
+  frames=$(python3 -c 'import sys; print(round(float(sys.argv[1]) * 30))' "$dur")
+  stage "Python (numpy): the $st score, effects and voice mix"
+  python3 src/python/ep_score.py "$st" "$WEB/ep_timing.json" "$B/audio/ep_$st.wav" 2>&1 | retag python >&2
+  stage "JavaScript + ffmpeg: the $st look (9:16)"
+  node src/js/render/capture.mjs --web "$WEB" --page "ep_$st.html" --w 1080 --h 1920 --from 0 --to "$frames" --workers "${WORKERS:-4}" \
+    --chunk 90 --tmp "$B/frames_ep_$st" --out "$B/ep/$st.mp4" 2>&1 | retag node >&2
+  ffmpeg -v error -y -i "$B/ep/$st.mp4" -i "$B/audio/ep_$st.wav" -map 0:v -map 1:a -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 \
+    -c:v libx264 -preset slow -crf 20 -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -t "$dur" -movflags +faststart "$OUT/kek_bug_$st.mp4"
+  log ffmpeg "kek_bug_$st.mp4 · ${dur} s · $(du -m "$OUT/kek_bug_$st.mp4" | cut -f1) MB"
+}
+ep_vs() {             # the contest: all four side by side, with the voices alone
+  local dur; dur=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["duration"])' "$WEB/ep_timing.json")
+  stage "ffmpeg: four looks, one screen (A·B·C·D)"
+  python3 src/python/ep_score.py voice "$WEB/ep_timing.json" "$B/audio/ep_voice.wav" 2>&1 | retag python >&2
+  node src/js/render/label.mjs --web "$WEB" --w 1080 --h 1920 --html src/web/ep_vs_labels.html --out "$B/ep/labels.png" 2>&1 | retag node >&2
+  ffmpeg -v error -y -i "$B/ep/dio.mp4" -i "$B/ep/paper.mp4" -i "$B/ep/pixel.mp4" -i "$B/ep/comic.mp4" -i "$B/ep/labels.png" -i "$B/audio/ep_voice.wav" \
+    -filter_complex "[0:v]scale=540:960[a];[1:v]scale=540:960[b];[2:v]scale=540:960[c];[3:v]scale=540:960[d];[a][b][c][d]xstack=inputs=4:layout=0_0|540_0|0_960|540_960[g];[g][4:v]overlay=0:0[v];[5:a]loudnorm=I=-14:TP=-1.5:LRA=11[au]" \
+    -map "[v]" -map "[au]" -ar 48000 -c:v libx264 -preset slow -crf 21 -tune animation -pix_fmt yuv420p -c:a aac -b:a 160k -t "$dur" -movflags +faststart "$OUT/kek_bug_vs.mp4"
+  log ffmpeg "kek_bug_vs.mp4 · $(du -m "$OUT/kek_bug_vs.mp4" | cut -f1) MB"
+}
+ep() {                # all four looks and the contest video
+  ep_prep
+  for st in "${EP_STYLES[@]}"; do ep_style "$st"; done
+  ep_vs
+}
 
 # --- the world ---------------------------------------------------------------
 world() {
@@ -260,9 +304,12 @@ case "${1:-world}" in
   showcase) showcase ;;
   diorama) diorama ;;
   gold)  gold ;;
+  ep)    ep ;;
+  ep-dio|ep-paper|ep-pixel|ep-comic) ep_prep; ep_style "${1#ep-}" ;;
+  ep-vs) ep_vs ;;
   film)  film ;;
   qa)    qa ;;
   all)   world; film; qa ;;
   clean) rm -rf "$B" "$OUT" ;;
-  *) echo "usage: $0 [world|check|film|showcase|diorama|qa|all|clean]" >&2; exit 2 ;;
+  *) echo "usage: $0 [world|check|film|showcase|diorama|gold|ep|ep-STYLE|ep-vs|qa|all|clean]" >&2; exit 2 ;;
 esac

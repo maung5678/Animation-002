@@ -11,7 +11,7 @@ FILM    := output/kek_hello_world.mp4
 
 PORT    ?= 8080
 
-.PHONY: world check film showcase diorama gold gold-voice qa preview all clean
+.PHONY: world check film showcase diorama gold gold-voice ep ep-dio ep-paper ep-pixel ep-comic ep-vs ep-voice qa preview all clean
 world: $(WEB)
 
 $(WEB): $(SOURCES)
@@ -31,6 +31,17 @@ gold: $(WEB)
 # a synthetic Thai voice-over (gTTS, online) for the gold short; recorded takes with the same names win
 gold-voice:
 	python3 src/python/gold_tts.py src/data/gold_narration.tsv assets/voice/gold
+
+# "เจ้าเก๊ก ตอน บั๊กตัวสุดท้าย": one episode in four looks, and a side-by-side contest video
+ep: $(WEB)
+	./build.sh ep
+
+ep-dio ep-paper ep-pixel ep-comic ep-vs: $(WEB)
+	./build.sh $@
+
+# the episode's voices (gTTS, online), only for takes not on disk; recorded takes with the same names win
+ep-voice:
+	python3 src/python/ep_tts.py src/data/bug_episode.json assets/voice/bug
 
 showcase: $(WEB)
 	./build.sh showcase

@@ -93,6 +93,10 @@ make showcase               # คลิป 24 วินาที: พิมพ�
 make diorama                # คลิปแนวตั้ง 23 วินาที สไตล์ diorama 3D ลอย → output/kek_diorama_short.mp4
 make gold                   # คลิปแนวตั้ง 111 วินาที "ซื้อทอง 80,000 แล้วไม่ขาย" (ดอยทองคำ = กราฟราคา) → output/kek_gold_80000.mp4
 make gold-voice             # สร้างเสียงพากย์ไทย 30 บรรทัดด้วย gTTS (ออนไลน์) → assets/voice/gold/ (อัดเสียงเองชื่อเดียวกันวางทับได้)
+make ep                      # ตอนใหม่ "บั๊กตัวสุดท้าย" 4 สไตล์ (ไดโอรามา 3D · กระดาษตัดแปะ · พิกเซลอาร์ต · การ์ตูนช่อง) → output/kek_bug_*.mp4
+                             #   + output/kek_bug_vs.mp4 (4 สไตล์บนจอเดียว ไว้เลือกผู้ชนะ) และซับไทย output/kek_bug.srt
+make ep-pixel                # เรนเดอร์สไตล์เดียว (ep-dio / ep-paper / ep-pixel / ep-comic), make ep-vs ทำวิดีโอเทียบใหม่
+make ep-voice                # เสียงพากย์ 3 ตัวละคร (ผู้บรรยาย · เจ้าเก๊ก · บั๊ก) ด้วย gTTS → assets/voice/bug/ (อัดเสียงเองชื่อเดียวกันวางทับได้)
 make qa                     # contact sheet 48 ภาพ → output/qa/contact_sheet.png
 ```
 

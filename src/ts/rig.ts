@@ -696,6 +696,7 @@ export interface BugPose {
   mood: string; tongue: number; tear: number; tremble: number;
   glow: number; wings: number; wingPhase: number; antenna: number; time: number;
   glitch: number;
+  talk?: number;                        // speaking: the mouth opens (lip sync)
 }
 
 export function defaultBug(): BugPose {
@@ -853,6 +854,16 @@ export function drawBug(ctx: Ctx, b: BugPose): void {
       ctx.beginPath(); ctx.moveTo(ex - r, -18 - r + r * 2 * b.lid); ctx.lineTo(ex + r, -18 - r + r * 2 * b.lid - 1.5); ctx.stroke();
     }
     ctx.restore();
+  }
+  // mouth (speaking)
+  if ((b.talk || 0) > 0.04) {
+    const k = Math.min(1.2, b.talk || 0);
+    ctx.fillStyle = "#3a0712";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(29, -5, 3.6 + k * 1.4, 1.2 + k * 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff6f91";
+    ctx.beginPath(); ctx.ellipse(29, -3 + k * 2, 2.4 + k, 0.8 + k * 1.5, 0, 0, Math.PI * 2); ctx.fill();
   }
   // tongue (blep)
   if (b.tongue > 0.01) {
